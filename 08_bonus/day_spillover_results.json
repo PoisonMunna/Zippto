@@ -1,0 +1,48 @@
+{
+  "causal_experiment_day_orders_fd_vs_control": {
+    "mean_group_1": 3.4539,
+    "mean_group_2": 3.4213,
+    "diff": 0.0326,
+    "ci95_diff": [
+      -0.026,
+      0.0912
+    ],
+    "t_stat": 1.0912,
+    "p_value": 0.27517
+  },
+  "night_adopter_count": 8968,
+  "non_adopter_count": 33032,
+  "pre_launch_orders_adopter_vs_non": {
+    "mean_group_1": 3.4539,
+    "mean_group_2": 3.3991,
+    "diff": 0.0548,
+    "ci95_diff": [
+      -0.0162,
+      0.1258
+    ],
+    "t_stat": 1.5135,
+    "p_value": 0.130179
+  },
+  "post_launch_day_orders_adopter_vs_non": {
+    "mean_group_1": 3.4391,
+    "mean_group_2": 3.4373,
+    "diff": 0.0018,
+    "ci95_diff": [
+      -0.0694,
+      0.0731
+    ],
+    "t_stat": 0.0499,
+    "p_value": 0.960211
+  },
+  "did_day_orders_change_adopter_vs_non": {
+    "mean_group_1": -0.0148,
+    "mean_group_2": 0.0382,
+    "diff": -0.053,
+    "ci95_diff": [
+      -0.1141,
+      0.0081
+    ],
+    "t_stat": -1.7014,
+    "p_value": 0.088898
+  }
+}

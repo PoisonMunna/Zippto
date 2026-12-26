@@ -1,0 +1,53 @@
+{
+  "raw_rows": 340249,
+  "after_dedup_rows": 336547,
+  "final_clean_delivered_orders": 316981,
+  "since_launch_delivered_orders": 173726,
+  "duplicates": {
+    "removed": 3702,
+    "exact_row_duplicates": 1133,
+    "cross_system_or_city_casing_duplicates": 2569
+  },
+  "utc_vs_ist": {
+    "raw_utc_rows": 102224,
+    "raw_shifted_out_of_night": 7504,
+    "raw_shifted_into_night": 10206,
+    "raw_shifted_across_launch": 201,
+    "clean_delivered_shifted_out_of_night": 6767,
+    "clean_delivered_shifted_into_night": 8835
+  },
+  "city_spellings": {
+    "non_canonical_rows_fixed": 102359,
+    "raw_value_counts": {
+      "Bengaluru": 80300,
+      "Mumbai": 72839,
+      "Gurugram": 42640,
+      "Hyderabad": 42111,
+      "Bombay": 15687,
+      "mumbai": 15577,
+      "bengaluru ": 11624,
+      "Bangalore": 11578,
+      "BLR": 11501,
+      "Gurgaon": 9228,
+      "gurugram": 9088,
+      "hyderabad ": 9041,
+      "Hyd": 9035
+    },
+    "clean_city_counts": {
+      "Bengaluru": 107135,
+      "Mumbai": 97030,
+      "Gurugram": 56772,
+      "Hyderabad": 56044
+    }
+  },
+  "refunds": {
+    "raw_refund_rows": 10128,
+    "unique_refunds_linked": 10005
+  },
+  "test_and_cancelled": {
+    "raw_test_rows": 917,
+    "unique_test_excluded": 900,
+    "raw_cancelled_rows": 8793,
+    "unique_non_test_cancelled_excluded": 8661
+  }
+}
