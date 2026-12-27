@@ -52,16 +52,16 @@ HTML_TEMPLATE = """<!doctype html>
   <title>Zippto Night Owl · Ask the Data Studio</title>
   <style>
     :root, [data-theme="light"] {
-      --bg: #fdfcf9;
-      --bg-panel: rgba(255, 255, 255, 0.94);
+      --bg: #f8fafc;
+      --bg-panel: rgba(255, 255, 255, 0.96);
       --bg-card: #ffffff;
-      --bg-elev: #f8fafc;
+      --bg-elev: #f1f5f9;
       --bg-sql: #0f172a;
       --sql-text: #fde047;
-      --dot-color: rgba(37, 99, 235, 0.11);
-      --glow-1: rgba(250, 204, 21, 0.22);
-      --glow-2: rgba(249, 115, 22, 0.14);
-      --glow-3: rgba(37, 99, 235, 0.12);
+      --dot-color: rgba(37, 99, 235, 0.09);
+      --glow-1: rgba(250, 204, 21, 0.18);
+      --glow-2: rgba(249, 115, 22, 0.12);
+      --glow-3: rgba(37, 99, 235, 0.10);
       --border: rgba(15, 23, 42, 0.10);
       --border-hi: rgba(249, 115, 22, 0.55);
       --text: #0f172a;
@@ -73,28 +73,28 @@ HTML_TEMPLATE = """<!doctype html>
       --orange: #f97316;
       --orange-soft: rgba(249, 115, 22, 0.12);
       --yellow: #eab308;
-      --yellow-soft: rgba(250, 204, 21, 0.24);
+      --yellow-soft: rgba(250, 204, 21, 0.22);
       --pos: #059669;
       --pos-bg: rgba(16, 185, 129, 0.12);
       --neg: #ea580c;
       --neg-bg: rgba(234, 88, 12, 0.12);
-      --shadow: 0 8px 26px rgba(15, 23, 42, 0.06);
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
       --radius: 14px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     [data-theme="dark"] {
-      --bg: #111318;
-      --bg-panel: rgba(22, 25, 32, 0.94);
-      --bg-card: #1a1e27;
-      --bg-elev: #222734;
-      --bg-sql: #090b0f;
+      --bg: #0e1117;
+      --bg-panel: rgba(22, 26, 35, 0.96);
+      --bg-card: #181c26;
+      --bg-elev: #212736;
+      --bg-sql: #090b10;
       --sql-text: #fde047;
-      --dot-color: rgba(250, 204, 21, 0.08);
-      --glow-1: rgba(249, 115, 22, 0.14);
-      --glow-2: rgba(37, 99, 235, 0.15);
-      --glow-3: rgba(250, 204, 21, 0.09);
+      --dot-color: rgba(250, 204, 21, 0.07);
+      --glow-1: rgba(249, 115, 22, 0.13);
+      --glow-2: rgba(37, 99, 235, 0.14);
+      --glow-3: rgba(250, 204, 21, 0.08);
       --border: rgba(255, 255, 255, 0.10);
       --border-hi: rgba(251, 146, 60, 0.55);
       --text: #f8fafc;
@@ -106,16 +106,22 @@ HTML_TEMPLATE = """<!doctype html>
       --orange: #fb923c;
       --orange-soft: rgba(251, 146, 60, 0.18);
       --yellow: #facc15;
-      --yellow-soft: rgba(250, 204, 21, 0.18);
+      --yellow-soft: rgba(250, 204, 21, 0.16);
       --pos: #34d399;
       --pos-bg: rgba(52, 211, 153, 0.15);
       --neg: #fb923c;
       --neg-bg: rgba(251, 146, 60, 0.16);
-      --shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
     }
 
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); transition: background 0.2s ease, color 0.2s ease; }
+
+    /* Sleek scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.32); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
 
     body {
       background-color: var(--bg);
@@ -131,7 +137,7 @@ HTML_TEMPLATE = """<!doctype html>
 
     /* Sidebar */
     .sidebar {
-      width: 304px;
+      width: 296px;
       flex-shrink: 0;
       background: var(--bg-panel);
       backdrop-filter: blur(16px);
@@ -140,29 +146,32 @@ HTML_TEMPLATE = """<!doctype html>
       flex-direction: column;
       height: 100vh;
       overflow-y: auto;
-      padding: 18px 16px;
+      padding: 16px 14px;
+      transition: margin-left 0.22s ease, transform 0.22s ease;
     }
+    body.sidebar-collapsed .sidebar { margin-left: -296px; }
     .brand {
       display: flex;
       align-items: center;
       gap: 11px;
-      padding-bottom: 15px;
+      padding-bottom: 13px;
       border-bottom: 2px solid transparent;
       border-image: linear-gradient(90deg, #2563eb, #f97316, #facc15) 1;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       background: linear-gradient(135deg, #2563eb 0%, #f97316 65%, #facc15 100%);
       display: grid;
       place-items: center;
-      font-size: 19px;
-      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.28);
+      font-size: 18px;
+      box-shadow: 0 5px 16px rgba(249, 115, 22, 0.28);
+      flex-shrink: 0;
     }
-    .brand-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.015em; }
-    .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.015em; }
+    .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .sec-label {
       font-size: 10.5px;
@@ -170,7 +179,7 @@ HTML_TEMPLATE = """<!doctype html>
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--dim);
-      margin: 14px 4px 8px;
+      margin: 12px 4px 7px;
     }
 
     .prompt-btn {
@@ -179,18 +188,17 @@ HTML_TEMPLATE = """<!doctype html>
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-soft);
-      padding: 9px 11px;
+      padding: 8px 10px;
       border-radius: 10px;
-      font-size: 12.5px;
-      line-height: 1.35;
+      font-size: 12.2px;
+      line-height: 1.32;
       cursor: pointer;
-      margin-bottom: 6px;
-      transition: all 0.16s ease;
+      margin-bottom: 5px;
+      transition: all 0.15s ease;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
     }
     .prompt-btn:hover {
       border-color: var(--border-hi);
@@ -202,7 +210,7 @@ HTML_TEMPLATE = """<!doctype html>
       font-size: 10px;
       font-family: var(--mono);
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 6px;
       background: var(--yellow-soft);
       color: var(--orange);
@@ -215,45 +223,27 @@ HTML_TEMPLATE = """<!doctype html>
       border: 1px solid var(--border);
       border-left: 3px solid var(--blue);
       border-radius: 9px;
-      padding: 8px 10px;
-      margin-bottom: 7px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
       cursor: pointer;
       transition: all 0.15s;
     }
     .schema-card:hover { border-color: var(--orange); border-left-color: var(--orange); background: var(--bg-elev); }
-    .schema-name {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--blue);
-      font-weight: 700;
-    }
-    .schema-cols {
-      font-size: 11px;
-      color: var(--dim);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .schema-name { font-family: var(--mono); font-size: 11.8px; color: var(--blue); font-weight: 700; }
+    .schema-cols { font-size: 10.8px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Main Layout */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      min-width: 0;
-    }
+    .main { flex: 1; display: flex; flex-direction: column; height: 100vh; min-width: 0; }
 
     /* Top KPI Ribbon */
     .topbar {
-      padding: 14px 22px;
+      padding: 12px 24px;
       border-bottom: 1px solid var(--border);
       background: var(--bg-panel);
       backdrop-filter: blur(12px);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
     .topbar-head {
       display: flex;
@@ -262,11 +252,7 @@ HTML_TEMPLATE = """<!doctype html>
       gap: 12px;
       flex-wrap: wrap;
     }
-    .topbar-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .topbar-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .pill-live {
       font-size: 11px;
       font-weight: 700;
@@ -276,12 +262,12 @@ HTML_TEMPLATE = """<!doctype html>
       color: var(--orange);
       border: 1px solid rgba(234, 179, 8, 0.45);
     }
-    .topbar-actions { display: flex; gap: 8px; align-items: center; }
+    .topbar-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
     .btn-ghost {
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 9px;
       font-size: 12px;
       font-weight: 600;
@@ -300,37 +286,33 @@ HTML_TEMPLATE = """<!doctype html>
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: transform 0.12s ease, box-shadow 0.15s ease;
     }
     .theme-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(249, 115, 22, 0.22); }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(130px, 1fr));
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
       gap: 10px;
+      transition: all 0.2s ease;
     }
+    .kpi-grid.hidden { display: none; }
     .kpi {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-top: 3px solid var(--blue);
-      border-radius: 11px;
-      padding: 10px 12px;
-      box-shadow: var(--shadow);
+      border-radius: 10px;
+      padding: 8px 11px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
     .kpi:nth-child(2) { border-top-color: var(--yellow); }
     .kpi:nth-child(3) { border-top-color: var(--orange); }
     .kpi:nth-child(4) { border-top-color: var(--orange); }
     .kpi:nth-child(5) { border-top-color: var(--blue); }
-    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .kpi-val {
-      font-size: 17px;
-      font-weight: 800;
-      margin-top: 3px;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-    }
-    .kpi-sub { font-size: 11px; color: var(--dim); margin-top: 2px; }
+    .kpi-label { font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 16.5px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 10.8px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .val-neg { color: var(--neg); }
     .val-pos { color: var(--pos); }
     .val-acc { color: var(--blue); }
@@ -339,22 +321,32 @@ HTML_TEMPLATE = """<!doctype html>
     .chat-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 22px;
+      padding: 20px 24px;
+    }
+    .chat-inner {
+      max-width: 1040px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .welcome {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--orange);
+      border-top: 3.5px solid var(--orange);
       border-radius: var(--radius);
-      padding: 20px 22px;
-      max-width: 820px;
+      padding: 22px 24px;
       box-shadow: var(--shadow);
+      animation: fadeUp 0.25s ease;
     }
-    .welcome h2 { margin: 0 0 8px; font-size: 18px; color: var(--text); }
-    .welcome p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+    .welcome h2 { margin: 0 0 6px; font-size: 18px; color: var(--text); }
+    .welcome p { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
     .welcome code {
       background: var(--blue-soft);
       color: var(--blue);
@@ -363,17 +355,39 @@ HTML_TEMPLATE = """<!doctype html>
       font-family: var(--mono);
       font-size: 12px;
     }
+    .starter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .starter-card {
+      text-align: left;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 10px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .starter-card:nth-child(2) { border-left-color: var(--orange); }
+    .starter-card:nth-child(3) { border-left-color: var(--yellow); }
+    .starter-card:nth-child(4) { border-left-color: var(--blue); }
+    .starter-card:hover { border-color: var(--orange); transform: translateY(-1px); background: var(--bg-card); box-shadow: var(--shadow); }
+    .starter-title { font-size: 13px; font-weight: 700; color: var(--text); }
+    .starter-sub { font-size: 11.5px; color: var(--dim); margin-top: 3px; }
 
-    .msg-row { display: flex; flex-direction: column; max-width: 960px; }
-    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row { display: flex; flex-direction: column; width: 100%; animation: fadeUp 0.2s ease; }
+    .msg-row.user { align-items: flex-end; }
     .user-bubble {
       background: linear-gradient(135deg, #2563eb, #f97316);
       color: #fff;
       padding: 10px 16px;
       border-radius: 14px 14px 4px 14px;
-      font-size: 14px;
+      font-size: 13.8px;
       font-weight: 600;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.22);
+      max-width: 78%;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.20);
     }
 
     .bot-card {
@@ -391,7 +405,7 @@ HTML_TEMPLATE = """<!doctype html>
       gap: 12px;
       margin-bottom: 12px;
     }
-    .bot-summary { font-size: 14.5px; font-weight: 700; line-height: 1.45; color: var(--text); }
+    .bot-summary { font-size: 14.2px; font-weight: 700; line-height: 1.48; color: var(--text); }
     .bot-tools { display: flex; gap: 6px; flex-shrink: 0; }
     .mini-btn {
       background: var(--bg-elev);
@@ -405,6 +419,10 @@ HTML_TEMPLATE = """<!doctype html>
     }
     .mini-btn:hover { color: var(--orange); border-color: var(--orange); background: var(--orange-soft); }
 
+    .loading-dots { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13.5px; font-weight: 600; }
+    .dot-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: pulse 1s infinite ease-in-out; }
+    @keyframes pulse { 0%, 100% { opacity: 0.3; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
+
     /* Mini Bar Chart */
     .chart-box {
       background: var(--bg-elev);
@@ -413,17 +431,17 @@ HTML_TEMPLATE = """<!doctype html>
       padding: 12px 14px;
       margin-bottom: 12px;
     }
-    .chart-title { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+    .chart-title { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 9px; }
     .bar-row {
       display: grid;
-      grid-template-columns: 160px 1fr 95px;
+      grid-template-columns: 165px 1fr 105px;
       align-items: center;
       gap: 10px;
       margin-bottom: 6px;
       font-size: 12px;
     }
-    .bar-label { color: var(--text-soft); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .bar-track { background: rgba(148, 163, 184, 0.16); height: 10px; border-radius: 999px; overflow: hidden; position: relative; }
+    .bar-label { color: var(--text-soft); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { background: rgba(148, 163, 184, 0.18); height: 10px; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
     .bar-fill.pos { background: linear-gradient(90deg, #2563eb, #facc15); }
     .bar-fill.neg { background: linear-gradient(90deg, #facc15, #f97316); }
@@ -432,13 +450,18 @@ HTML_TEMPLATE = """<!doctype html>
     /* Table */
     .table-wrap {
       overflow-x: auto;
+      max-height: 360px;
+      overflow-y: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--bg-card);
     }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 8px 11px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th, td { padding: 8px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
     th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
       background: var(--bg-elev);
       color: var(--blue);
       font-weight: 700;
@@ -454,8 +477,10 @@ HTML_TEMPLATE = """<!doctype html>
     .badge-pos { color: var(--blue); font-weight: 700; }
 
     /* SQL Drawer */
+    .sql-wrap { margin-top: 10px; display: none; }
+    .sql-wrap.open { display: block; }
     .sql-block {
-      margin-top: 10px;
+      margin: 0;
       background: var(--bg-sql);
       border: 1px solid var(--border);
       border-radius: 9px;
@@ -464,22 +489,20 @@ HTML_TEMPLATE = """<!doctype html>
       font-size: 11.5px;
       color: var(--sql-text);
       overflow-x: auto;
-      display: none;
       white-space: pre-wrap;
     }
-    .sql-block.open { display: block; }
 
     /* Composer */
     .composer-wrap {
-      padding: 14px 22px 18px;
+      padding: 12px 24px 16px;
       border-top: 1px solid var(--border);
       background: var(--bg-panel);
       backdrop-filter: blur(12px);
     }
+    .composer-inner { max-width: 1040px; margin: 0 auto; }
     .composer {
       display: flex;
       gap: 10px;
-      max-width: 960px;
       background: var(--bg-card);
       border: 1.5px solid var(--border);
       border-radius: 13px;
@@ -514,19 +537,23 @@ HTML_TEMPLATE = """<!doctype html>
       font-size: 11px;
       color: var(--dim);
       margin-top: 6px;
-      max-width: 960px;
       display: flex;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     @media (max-width: 980px) {
-      .sidebar { display: none; }
+      .sidebar { position: fixed; z-index: 50; left: 0; top: 0; box-shadow: var(--shadow); }
+      body:not(.sidebar-open-mobile) .sidebar { margin-left: -296px; }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .starter-grid { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 115px 1fr 85px; }
     }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-icon">🦉</div>
       <div>
@@ -535,7 +562,7 @@ HTML_TEMPLATE = """<!doctype html>
       </div>
     </div>
 
-    <div class="sec-label">Unit Economics & Ops</div>
+    <div class="sec-label">Unit Economics &amp; Ops</div>
     <button class="prompt-btn" onclick="ask('What is night vs day contribution margin?')">
       <span>Night vs Day Contribution Margin</span><span class="prompt-tag">M2</span>
     </button>
@@ -543,16 +570,16 @@ HTML_TEMPLATE = """<!doctype html>
       <span>Hour-Band Economics Waterfall</span><span class="prompt-tag">M2</span>
     </button>
     <button class="prompt-btn" onclick="ask('Net GMV and night orders by city')">
-      <span>City Net GMV & Night CM</span><span class="prompt-tag">Q2/Q7</span>
+      <span>City Net GMV &amp; Night CM</span><span class="prompt-tag">Q2/Q7</span>
     </button>
     <button class="prompt-btn" onclick="ask('What is on-time % and refund rate?')">
-      <span>On-Time % & Refund Rate</span><span class="prompt-tag">Q5/Q9</span>
+      <span>On-Time % &amp; Refund Rate</span><span class="prompt-tag">Q5/Q9</span>
     </button>
     <button class="prompt-btn" onclick="ask('What is the night repeat rate?')">
       <span>Night Repeat Rate (2+ Orders)</span><span class="prompt-tag">Q8</span>
     </button>
 
-    <div class="sec-label">Experiment & Bonus</div>
+    <div class="sec-label">Experiment &amp; Bonus</div>
     <button class="prompt-btn" onclick="ask('How did the free delivery experiment perform?')">
       <span>Experiment: Free Delivery vs Control</span><span class="prompt-tag">M4</span>
     </button>
@@ -582,24 +609,26 @@ HTML_TEMPLATE = """<!doctype html>
     <header class="topbar">
       <div class="topbar-head">
         <div class="topbar-title">
+          <button class="btn-ghost" onclick="toggleSidebar()" title="Show/Hide Sidebar">☰ Menu</button>
           <strong style="font-size:15px;">Conversational Analytics &amp; SQL Explorer</strong>
           <span class="pill-live">316,981 Clean Orders Loaded</span>
         </div>
         <div class="topbar-actions">
           <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark Mode</button>
+          <button class="btn-ghost" id="kpiToggleBtn" onclick="toggleKPIs()">Hide KPIs</button>
           <button class="btn-ghost" onclick="prefillSQL('SELECT city, hour_band, COUNT(*) AS orders, ROUND(AVG(gmv),2) AS aov FROM orders_clean WHERE since_launch=1 GROUP BY city, hour_band')">SQL Template</button>
           <button class="btn-ghost" onclick="clearChat()">Clear Chat</button>
         </div>
       </div>
 
-      <div class="kpi-grid">
+      <div class="kpi-grid" id="kpiGrid">
         <div class="kpi">
           <div class="kpi-label">Clean Delivered (16w)</div>
           <div class="kpi-val val-acc">{{ "{:,}".format(kpis.clean_orders) }}</div>
           <div class="kpi-sub">{{ "{:,}".format(kpis.since_launch_orders) }} since launch</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Night Share (Since Launch)</div>
+          <div class="kpi-label">Night Share (Launch)</div>
           <div class="kpi-val">{{ kpis.night_share_pct }}%</div>
           <div class="kpi-sub">{{ "{:,}".format(kpis.night_orders) }} orders (00–04 IST)</div>
         </div>
@@ -621,32 +650,55 @@ HTML_TEMPLATE = """<!doctype html>
       </div>
     </header>
 
-    <section class="chat-scroll" id="chat">
-      <div class="welcome" id="welcomeBox">
-        <h2>Ask anything about Zippto Night Owl</h2>
-        <p>
-          Pick a preset question on the left, ask in plain English (e.g. <em>"Show weekly novelty decay"</em>,
-          <em>"Compare Bengaluru and Hyderabad night margins"</em>, <em>"What is the 4-week forecast?"</em>),
-          or run any read-only SQLite <code>SELECT</code> / <code>WITH</code> query directly against
-          <code>orders_clean</code>, <code>experiment_users</code>, <code>store_nights</code>, <code>weekly_novelty</code>, and <code>night_forecast</code>.
-        </p>
-      </div>
+    <section class="chat-scroll" id="chatScroll">
+      <div class="chat-inner" id="chat"></div>
     </section>
 
     <footer class="composer-wrap">
-      <form class="composer" onsubmit="event.preventDefault(); ask(document.getElementById('q').value);">
-        <input id="q" type="text" autocomplete="off" placeholder="Ask a business question or type SQL: SELECT city, COUNT(*) FROM orders_clean GROUP BY city" />
-        <button class="send-btn" type="submit">Run Query</button>
-      </form>
-      <div class="composer-hint">
-        <span>Tip: Use ↑ / ↓ arrow keys in the input to cycle through your query history.</span>
-        <span>All numbers verified against Python + MySQL pipeline</span>
+      <div class="composer-inner">
+        <form class="composer" onsubmit="event.preventDefault(); ask(document.getElementById('q').value);">
+          <input id="q" type="text" autocomplete="off" placeholder="Ask a business question or type SQL: SELECT city, COUNT(*) FROM orders_clean GROUP BY city" />
+          <button class="send-btn" type="submit">Run Query</button>
+        </form>
+        <div class="composer-hint">
+          <span>Tip: Use ↑ / ↓ arrow keys in the input to cycle through query history.</span>
+          <span>All metrics verified against Python + MySQL pipeline</span>
+        </div>
       </div>
     </footer>
   </main>
 
 <script>
-// Theme persistence (Light / Dark toggle)
+const WELCOME_HTML = `
+  <div class="welcome" id="welcomeBox">
+    <h2>Ask anything about Zippto Night Owl</h2>
+    <p>
+      Click a starter card below, ask in plain English, or run any read-only SQLite
+      <code>SELECT</code> / <code>WITH</code> query against <code>orders_clean</code>,
+      <code>experiment_users</code>, <code>store_nights</code>, <code>weekly_novelty</code>, and <code>night_forecast</code>.
+    </p>
+    <div class="starter-grid">
+      <button class="starter-card" onclick="ask('Show unit economics by hour band')">
+        <div class="starter-title">Hour-Band Margin Waterfall</div>
+        <div class="starter-sub">Compare 00–04 Night (-₹21.52) vs Day (+₹97.98) &amp; Late Eve</div>
+      </button>
+      <button class="starter-card" onclick="ask('Net GMV and night orders by city')">
+        <div class="starter-title">City Profitability &amp; Net GMV</div>
+        <div class="starter-sub">Why Hyderabad (-₹52.14) &amp; Gurugram (-₹50.65) drive 84% of loss</div>
+      </button>
+      <button class="starter-card" onclick="ask('Show weekly novelty effect from week 9 to 16')">
+        <div class="starter-title">Experiment Weekly Novelty Decay</div>
+        <div class="starter-sub">Track free-delivery lift from +36.57% (Wk 9) to -0.03% (Wk 16)</div>
+      </button>
+      <button class="starter-card" onclick="ask('Show 4-week night demand forecast')">
+        <div class="starter-title">4-Week Night Demand Forecast</div>
+        <div class="starter-sub">Weeks 17–20 projections with 95% intervals &amp; city splits</div>
+      </button>
+    </div>
+  </div>`;
+
+document.getElementById('chat').innerHTML = WELCOME_HTML;
+
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   const btn = document.getElementById('themeBtn');
@@ -659,6 +711,21 @@ function toggleTheme() {
   applyTheme(next);
 }
 applyTheme(localStorage.getItem('zippto_theme') || 'light');
+
+function toggleSidebar() {
+  if (window.innerWidth <= 980) {
+    document.body.classList.toggle('sidebar-open-mobile');
+  } else {
+    document.body.classList.toggle('sidebar-collapsed');
+  }
+}
+
+function toggleKPIs() {
+  const grid = document.getElementById('kpiGrid');
+  const btn = document.getElementById('kpiToggleBtn');
+  const hidden = grid.classList.toggle('hidden');
+  btn.textContent = hidden ? 'Show KPIs' : 'Hide KPIs';
+}
 
 const historyList = [];
 let historyIdx = -1;
@@ -687,13 +754,7 @@ function prefillSQL(sql) {
 }
 
 function clearChat() {
-  const chat = document.getElementById('chat');
-  chat.innerHTML = document.getElementById('welcomeBox') ? '' : '';
-  chat.innerHTML = `
-    <div class="welcome" id="welcomeBox">
-      <h2>Chat cleared — ready for your next query</h2>
-      <p>Click any question on the left or enter a custom SQL <code>SELECT</code> query below.</p>
-    </div>`;
+  document.getElementById('chat').innerHTML = WELCOME_HTML;
 }
 
 function escHtml(s) {
@@ -725,7 +786,7 @@ function renderMiniChart(rows) {
   const maxAbs = Math.max(...nums.map(Math.abs), 1e-9);
   const bars = rows.map((r, i) => {
     const v = nums[i];
-    const pct = Math.max(3, (Math.abs(v) / maxAbs) * 100);
+    const pct = Math.max(4, (Math.abs(v) / maxAbs) * 100);
     const cls = v < 0 ? 'neg' : 'pos';
     return `
       <div class="bar-row">
@@ -749,69 +810,86 @@ function downloadCSV(rows, filename) {
   a.click();
 }
 
+function copySQL(sqlText, btn) {
+  navigator.clipboard.writeText(sqlText).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = orig; }, 1200);
+  });
+}
+
 window._lastResults = {};
+window._lastSQL = {};
 
 async function ask(text) {
   const q = text.trim();
   if (!q) return;
+  if (window.innerWidth <= 980) document.body.classList.remove('sidebar-open-mobile');
   historyList.push(q);
   historyIdx = -1;
   inputEl.value = '';
 
   const chat = document.getElementById('chat');
+  const scrollBox = document.getElementById('chatScroll');
   const welcome = document.getElementById('welcomeBox');
   if (welcome) welcome.remove();
 
   chat.innerHTML += `<div class="msg-row user"><div class="user-bubble">${escHtml(q)}</div></div>`;
   const loadId = 'load_' + Date.now();
-  chat.innerHTML += `<div class="msg-row" id="${loadId}"><div class="bot-card" style="color:var(--muted);">Querying dataset…</div></div>`;
-  chat.scrollTop = chat.scrollHeight;
+  chat.innerHTML += `<div class="msg-row" id="${loadId}"><div class="bot-card"><span class="loading-dots"><span class="dot-pulse"></span>Running SQLite query…</span></div></div>`;
+  scrollBox.scrollTop = scrollBox.scrollHeight;
 
-  const res = await fetch('/ask', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({question: q})
-  });
-  const data = await res.json();
-  const cardId = 'res_' + Date.now();
-  window._lastResults[cardId] = data.rows || [];
+  try {
+    const res = await fetch('/ask', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({question: q})
+    });
+    const data = await res.json();
+    const cardId = 'res_' + Date.now();
+    window._lastResults[cardId] = data.rows || [];
+    window._lastSQL[cardId] = data.sql || '';
 
-  let tableHtml = '';
-  if (data.rows && data.rows.length) {
-    const cols = Object.keys(data.rows[0]);
-    const head = cols.map(c => `<th class="${typeof data.rows[0][c] === 'number' ? 'num' : ''}">${escHtml(c)}</th>`).join('');
-    const body = data.rows.map(r => '<tr>' + cols.map(c => {
-      const v = r[c];
-      const isNum = typeof v === 'number';
-      let extra = '';
-      if (isNum && (c.includes('cm') || c.includes('lift') || c.includes('change'))) {
-        extra = v < 0 ? ' badge-neg' : (v > 0 ? ' badge-pos' : '');
-      }
-      return `<td class="${isNum ? 'num' : ''}${extra}">${formatVal(c, v)}</td>`;
-    }).join('') + '</tr>').join('');
-    tableHtml = `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    let tableHtml = '';
+    if (data.rows && data.rows.length) {
+      const cols = Object.keys(data.rows[0]);
+      const head = cols.map(c => `<th class="${typeof data.rows[0][c] === 'number' ? 'num' : ''}">${escHtml(c)}</th>`).join('');
+      const body = data.rows.map(r => '<tr>' + cols.map(c => {
+        const v = r[c];
+        const isNum = typeof v === 'number';
+        let extra = '';
+        if (isNum && (c.includes('cm') || c.includes('lift') || c.includes('change'))) {
+          extra = v < 0 ? ' badge-neg' : (v > 0 ? ' badge-pos' : '');
+        }
+        return `<td class="${isNum ? 'num' : ''}${extra}">${formatVal(c, v)}</td>`;
+      }).join('') + '</tr>').join('');
+      tableHtml = `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    }
+
+    const chartHtml = renderMiniChart(data.rows);
+    const sqlId = 'sql_' + cardId;
+    const isCustomSQL = q.toLowerCase().startsWith('select ') || q.toLowerCase().startsWith('with ');
+    const toolsHtml = `
+      <div class="bot-tools">
+        ${data.rows && data.rows.length ? `<button class="mini-btn" onclick="downloadCSV(window._lastResults['${cardId}'], 'zippto_query.csv')">CSV</button>` : ''}
+        ${data.sql ? `<button class="mini-btn" onclick="document.getElementById('${sqlId}').classList.toggle('open')">SQL</button>` : ''}
+        ${data.sql ? `<button class="mini-btn" onclick="copySQL(window._lastSQL['${cardId}'], this)">Copy SQL</button>` : ''}
+      </div>`;
+
+    document.getElementById(loadId).innerHTML = `
+      <div class="bot-card">
+        <div class="bot-header">
+          <div class="bot-summary">${escHtml(data.summary)}</div>
+          ${toolsHtml}
+        </div>
+        ${chartHtml}
+        ${tableHtml}
+        ${data.sql ? `<div class="sql-wrap${isCustomSQL ? ' open' : ''}" id="${sqlId}"><pre class="sql-block">${escHtml(data.sql)}</pre></div>` : ''}
+      </div>`;
+  } catch (err) {
+    document.getElementById(loadId).innerHTML = `<div class="bot-card"><div class="bot-summary badge-neg">Request failed: ${escHtml(err)}</div></div>`;
   }
-
-  const chartHtml = renderMiniChart(data.rows);
-  const sqlId = 'sql_' + cardId;
-  const toolsHtml = `
-    <div class="bot-tools">
-      ${data.rows && data.rows.length ? `<button class="mini-btn" onclick="downloadCSV(window._lastResults['${cardId}'], 'zippto_query.csv')">CSV</button>` : ''}
-      ${data.sql ? `<button class="mini-btn" onclick="document.getElementById('${sqlId}').classList.toggle('open')">SQL</button>` : ''}
-    </div>`;
-
-  const el = document.getElementById(loadId);
-  el.innerHTML = `
-    <div class="bot-card">
-      <div class="bot-header">
-        <div class="bot-summary">${escHtml(data.summary)}</div>
-        ${toolsHtml}
-      </div>
-      ${chartHtml}
-      ${tableHtml}
-      ${data.sql ? `<pre class="sql-block" id="${sqlId}">${escHtml(data.sql)}</pre>` : ''}
-    </div>`;
-  chat.scrollTop = chat.scrollHeight;
+  scrollBox.scrollTop = scrollBox.scrollHeight;
 }
 </script>
 </body>
