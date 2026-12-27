@@ -5,7 +5,7 @@
 ### Live Links (Public · No Login Required)
 - **Live Executive Dashboard (Streamlit):** https://36n6rytkygednfelitaysv.streamlit.app/
 - **Live "Ask the Data" Studio (Bonus · Streamlit):** https://zippto-qclyeudqtmafq4jurxnbpe.streamlit.app/
-- **Full Analytical Report & 1-Page CFO Memo (PDF):** [Zippto_Night_Owl_Report.pdf](Zippto_Night_Owl_Report.pdf) *(includes 1-page CFO Memo + all 12 Business Questions & Repo SQL Queries)*
+- **Full Analytical Report & 1-Page CFO Memo (PDF):** https://drive.google.com/file/d/1hIF1xXp0vfR0heJDbNtXqL7spZh3N4WZ/view?usp=drive_link
 
 ---
 
