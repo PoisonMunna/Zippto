@@ -3,8 +3,7 @@ Section 05: Zippto Night Owl — Public Interactive Streamlit Dashboard (M5)
 Run locally:
     pip install -r 05_dashboard/requirements.txt
     streamlit run 05_dashboard/streamlit_dashboard.py
-
-    python -m streamlit run d:\Project\AccioJob\05_dashboard\streamlit_dashboard.py --server.headless true --server.port 8501
+    python -m streamlit run 05_dashboard/streamlit_dashboard.py --server.headless true --server.port 8501
 """
 
 from pathlib import Path
