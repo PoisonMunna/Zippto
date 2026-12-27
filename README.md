@@ -1,7 +1,11 @@
 # Zippto Night Owl — Profitability, Experiment & Growth Analysis
 
-**Stack:** Python (`pandas`, `numpy`, `scipy`, `Flask`) · MySQL 8.0 / 9.x · Power BI  
-**Full Report (PDF):** [Zippto_Night_Owl_Report.pdf](Zippto_Night_Owl_Report.pdf) *(includes 1-page CFO Memo + all 12 Business Questions & Repo SQL Queries)*
+**Stack:** Python (`pandas`, `numpy`, `scipy`, `Streamlit`, `Plotly`, `Flask`) · MySQL 8.0 / 9.x · Power BI  
+
+### Live Links (Public · No Login Required)
+- **Live Executive Dashboard (Streamlit):** https://36n6rytkygednfelitaysv.streamlit.app/
+- **Live "Ask the Data" Studio (Bonus · Streamlit):** https://zippto-qclyeudqtmafq4jurxnbpe.streamlit.app/
+- **Full Analytical Report & 1-Page CFO Memo (PDF):** [Zippto_Night_Owl_Report.pdf](Zippto_Night_Owl_Report.pdf) *(includes 1-page CFO Memo + all 12 Business Questions & Repo SQL Queries)*
 
 ---
 
@@ -48,13 +52,13 @@ mysql -u root -p < 04_experiment_analysis/experiment_analysis.sql
 mysql -u root -p < 05_dashboard/powerbi_views.sql
 ```
 
-### 3. Interactive Streamlit Dashboard (Local or Streamlit Cloud)
+### 3. Interactive Streamlit Dashboard ([Live App](https://36n6rytkygednfelitaysv.streamlit.app/))
 ```bash
 pip install -r requirements.txt
 streamlit run 05_dashboard/streamlit_dashboard.py
 ```
 
-### 4. Bonus "Ask the Data" Interactive Studio
+### 4. Bonus "Ask the Data" Interactive Studio ([Live App](https://zippto-qclyeudqtmafq4jurxnbpe.streamlit.app/))
 ```bash
 # Streamlit (same cloud config as 05_dashboard/streamlit_dashboard.py):
 streamlit run 08_bonus/ask_the_data_streamlit.py

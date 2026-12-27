@@ -1,5 +1,6 @@
 """
 Section 08 (Bonus 3): Zippto Night Owl — "Ask the Data" Interactive Studio (Streamlit)
+Live App: https://zippto-qclyeudqtmafq4jurxnbpe.streamlit.app/
 Matches the exact UI/UX of 08_bonus/ask_the_data_app.py and the same GitHub +
 Streamlit Community Cloud deployment config as 05_dashboard/streamlit_dashboard.py.
 
@@ -477,6 +478,9 @@ st.sidebar.markdown("<div class='sec-hdr'>Tables (Click to Query)</div>", unsafe
 for t_idx, (tname, cols) in enumerate(SCHEMA_INFO.items()):
     if st.sidebar.button(f"🗄️ {tname}", key=f"tbl_{t_idx}", width="stretch", help=", ".join(cols)):
         st.session_state.pending_prompt = f"SELECT * FROM {tname} LIMIT 10"
+
+st.sidebar.markdown("---")
+st.sidebar.markdown("🔗 **[Open Executive Dashboard →](https://36n6rytkygednfelitaysv.streamlit.app/)**")
 
 # =============================================================================
 # TOPBAR ACTIONS & KPI RIBBON

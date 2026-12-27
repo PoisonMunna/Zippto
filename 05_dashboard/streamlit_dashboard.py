@@ -1,9 +1,9 @@
 """
 Section 05: Zippto Night Owl — Public Interactive Streamlit Dashboard (M5)
+Live App: https://36n6rytkygednfelitaysv.streamlit.app/
 Run locally:
     pip install -r 05_dashboard/requirements.txt
     streamlit run 05_dashboard/streamlit_dashboard.py
-    python -m streamlit run 05_dashboard/streamlit_dashboard.py --server.headless true --server.port 8501
 """
 
 from pathlib import Path
@@ -283,6 +283,7 @@ all_exp = ["free_delivery", "control"]
 sel_exp = st.sidebar.multiselect("Experiment Group", all_exp, default=all_exp)
 
 st.sidebar.markdown("---")
+st.sidebar.markdown("🔗 **[Open Ask-the-Data Studio →](https://zippto-qclyeudqtmafq4jurxnbpe.streamlit.app/)**")
 st.sidebar.caption("Night = 00:00–04:00 IST · Store cost = ₹2,300/night across 16 night-enabled stores.")
 
 # =============================================================================

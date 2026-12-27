@@ -1,6 +1,7 @@
 # M5 · Dashboard Setup (Streamlit Public App + Power BI)
 
-- **Python Streamlit App (Public / No-Login Ready):** [streamlit_dashboard.py](streamlit_dashboard.py) | [requirements.txt](requirements.txt)
+- **Live Public Streamlit Dashboard (No Login):** https://36n6rytkygednfelitaysv.streamlit.app/
+- **Python Streamlit App:** [streamlit_dashboard.py](streamlit_dashboard.py) | [requirements.txt](requirements.txt)
 - **Streamlit Visual Preview:** [streamlit_dashboard_preview.png](streamlit_dashboard_preview.png)
 - **MySQL Views:** [powerbi_views.sql](powerbi_views.sql)
 - **Clean CSV Exports (direct import):** [data_clean/](../data_clean/)
