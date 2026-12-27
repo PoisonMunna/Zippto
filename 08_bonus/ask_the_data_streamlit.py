@@ -1,6 +1,7 @@
 """
 Section 08 (Bonus 3): Zippto Night Owl — "Ask the Data" Interactive Studio (Streamlit)
-Matches the same GitHub + Streamlit Community Cloud deployment config as 05_dashboard/streamlit_dashboard.py.
+Matches the exact UI/UX of 08_bonus/ask_the_data_app.py and the same GitHub +
+Streamlit Community Cloud deployment config as 05_dashboard/streamlit_dashboard.py.
 
 Run locally:
     streamlit run 08_bonus/ask_the_data_streamlit.py
@@ -12,6 +13,7 @@ import json
 import re
 import sqlite3
 from pathlib import Path
+import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -221,126 +223,209 @@ def route_question(q: str):
     return summary, sql.strip(), df
 
 
+def format_dataframe(df: pd.DataFrame):
+    fmt = {}
+    for col in df.columns:
+        if not pd.api.types.is_numeric_dtype(df[col]):
+            continue
+        cl = col.lower()
+        if any(k in cl for k in ["pct", "rate", "lift"]):
+            fmt[col] = "{:.2f}%"
+        elif any(k in cl for k in ["gmv", "cm", "rev", "cost", "aov", "discount", "fee"]):
+            fmt[col] = lambda v: "—" if pd.isna(v) else f"{'-' if v < 0 else ''}₹{abs(v):,.2f}"
+        elif pd.api.types.is_integer_dtype(df[col]):
+            fmt[col] = "{:,}"
+        else:
+            fmt[col] = "{:.4f}"
+    return df.style.format(fmt)
+
+
 # =============================================================================
-# SIDEBAR: THEME TOGGLE, PRESET PROMPTS & SCHEMA
+# SESSION STATE & THEME
 # =============================================================================
-st.sidebar.markdown("## 🦉 Ask the Data Studio")
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+if "pending_prompt" not in st.session_state:
+    st.session_state.pending_prompt = None
+if "show_kpis" not in st.session_state:
+    st.session_state.show_kpis = True
+
+# Sidebar Brand (exact match to ask_the_data_app.py)
+st.sidebar.markdown(
+    """
+    <div style="display:flex;align-items:center;gap:11px;padding-bottom:13px;border-bottom:2px solid #f97316;margin-bottom:10px;">
+      <div style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#2563eb 0%,#f97316 65%,#facc15 100%);display:grid;place-items:center;font-size:18px;box-shadow:0 5px 16px rgba(249,115,22,0.28);">🦉</div>
+      <div>
+        <div style="font-size:15px;font-weight:800;letter-spacing:-0.015em;">Zippto Night Owl</div>
+        <div style="font-size:11px;opacity:0.75;">Ask the Data · SQLite Studio</div>
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 dark_mode = st.sidebar.toggle("🌙 Dark Mode", value=False)
 
 if dark_mode:
-    BG_APP, BG_SIDEBAR, BG_CARD, BORDER_CARD = "#0e1117", "#161a23", "#1b202c", "#2d3548"
+    BG_APP, BG_SIDEBAR, BG_CARD, BG_ELEV, BORDER_CARD = "#0e1117", "#161a23", "#181c26", "#212736", "rgba(255,255,255,0.10)"
     TXT_MAIN, TXT_MUTED, TXT_DIM, PLOT_TPL = "#f8fafc", "#cbd5e1", "#94a3b8", "plotly_dark"
+    DOT_COL = "rgba(250, 204, 21, 0.07)"
+    GRID_COL = "rgba(148, 163, 184, 0.16)"
 else:
-    BG_APP, BG_SIDEBAR, BG_CARD, BORDER_CARD = "#fdfcf9", "#ffffff", "#ffffff", "#e2e8f0"
+    BG_APP, BG_SIDEBAR, BG_CARD, BG_ELEV, BORDER_CARD = "#f8fafc", "#ffffff", "#ffffff", "#f1f5f9", "rgba(15,23,42,0.10)"
     TXT_MAIN, TXT_MUTED, TXT_DIM, PLOT_TPL = "#0f172a", "#334155", "#64748b", "plotly_white"
+    DOT_COL = "rgba(37, 99, 235, 0.09)"
+    GRID_COL = "rgba(15, 23, 42, 0.08)"
 
 st.markdown(
     f"""
     <style>
-    .stApp {{ background-color: {BG_APP}; color: {TXT_MAIN}; }}
+    .stApp {{
+        background-color: {BG_APP};
+        background-image:
+            radial-gradient(ellipse 65% 45% at 15% -5%, rgba(250, 204, 21, 0.16), transparent),
+            radial-gradient(ellipse 55% 40% at 88% 0%, rgba(249, 115, 22, 0.12), transparent),
+            radial-gradient({DOT_COL} 1.25px, transparent 1.25px);
+        background-size: 100% 100%, 100% 100%, 22px 22px;
+        color: {TXT_MAIN};
+    }}
     [data-testid="stHeader"] {{ background: transparent; }}
-    .block-container {{ padding-top: 1.4rem; padding-bottom: 2.2rem; max-width: 1440px; }}
-    section[data-testid="stSidebar"] {{ background-color: {BG_SIDEBAR}; border-right: 1px solid {BORDER_CARD}; }}
+    .block-container {{ padding-top: 1.25rem; padding-bottom: 2.2rem; max-width: 1180px; }}
+    section[data-testid="stSidebar"] {{
+        background-color: {BG_SIDEBAR};
+        border-right: 1px solid {BORDER_CARD};
+    }}
     section[data-testid="stSidebar"] * {{ color: {TXT_MAIN}; }}
     h1, h2, h3, h4, h5, h6, [data-testid="stWidgetLabel"] p, [data-testid="stMarkdownContainer"] p {{ color: {TXT_MAIN}; }}
     [data-testid="stVerticalBlockBorderWrapper"] {{
-        background-color: {BG_CARD}; border: 1px solid {BORDER_CARD} !important; border-radius: 12px !important;
+        background-color: {BG_CARD};
+        border: 1px solid {BORDER_CARD} !important;
+        border-radius: 14px !important;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
     }}
-    .hero-banner {{
-        background: linear-gradient(100deg, #0f172a 0%, #1e3a8a 65%, #2563eb 100%);
-        border-top: 4px solid #f97316; border-radius: 13px; padding: 16px 22px; color: #ffffff !important; margin-bottom: 14px;
+    .sec-hdr {{
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: {TXT_DIM};
+        margin: 10px 0 6px;
     }}
-    .hero-kicker {{ color: #facc15 !important; font-size: 11px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; }}
-    .hero-title {{ font-size: 21px; font-weight: 800; color: #ffffff !important; margin: 3px 0 2px; }}
-    .hero-sub {{ color: #e2e8f0 !important; font-size: 12.5px; }}
+    .topbar-row {{
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;
+    }}
+    .pill-live {{
+        font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+        background: rgba(250, 204, 21, 0.22); color: #ea580c; border: 1px solid rgba(234, 179, 8, 0.45);
+    }}
     .kpi-card {{
         background: {BG_CARD}; border: 1px solid {BORDER_CARD}; border-top: 3px solid #2563eb;
-        border-radius: 10px; padding: 11px 13px; min-height: 98px;
+        border-radius: 10px; padding: 9px 12px; min-height: 92px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }}
     .kpi-card.orange {{ border-top-color: #f97316; }}
     .kpi-card.yellow {{ border-top-color: #eab308; }}
-    .kpi-lbl {{ font-size: 10.5px; color: {TXT_DIM}; font-weight: 700; text-transform: uppercase; }}
-    .kpi-val {{ font-size: 20px; font-weight: 800; color: {TXT_MAIN}; margin: 3px 0 2px; }}
+    .kpi-lbl {{ font-size: 10.5px; color: {TXT_MUTED}; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }}
+    .kpi-val {{ font-size: 18px; font-weight: 800; color: {TXT_MAIN}; margin: 3px 0 2px; }}
     .kpi-val.neg {{ color: #ea580c; }}
     .kpi-val.pos {{ color: #059669; }}
-    .kpi-sub {{ font-size: 11px; color: {TXT_MUTED}; }}
+    .kpi-val.acc {{ color: #2563eb; }}
+    .kpi-sub {{ font-size: 11px; color: {TXT_DIM}; }}
+    .user-bubble {{
+        background: linear-gradient(135deg, #2563eb, #f97316);
+        color: #ffffff !important;
+        padding: 10px 16px;
+        border-radius: 14px 14px 4px 14px;
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-block;
+        max-width: 78%;
+        float: right;
+        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.20);
+        margin: 4px 0 8px;
+    }}
+    .clearfix {{ clear: both; }}
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-if "pending_prompt" not in st.session_state:
-    st.session_state.pending_prompt = None
-
-st.sidebar.markdown("---")
-st.sidebar.markdown("#### Quick Prompts")
-presets = [
-    ("Night vs Day CM (M2)", "What is night vs day contribution margin?"),
-    ("Hour-Band Economics (M2)", "Show unit economics by hour band"),
-    ("City Net GMV & CM (Q2/Q7)", "Net GMV and night orders by city"),
-    ("On-Time & Refunds (Q5/Q9)", "What is on-time % and refund rate?"),
-    ("Night Repeat Rate (Q8)", "What is the night repeat rate?"),
-    ("Experiment Readout (M4)", "How did the free delivery experiment perform?"),
-    ("Weekly Novelty Decay (M4)", "Show weekly novelty effect from week 9 to 16"),
-    ("Daytime Spillover (Bonus)", "Do night users order more during the day?"),
-    ("4-Week Forecast (Bonus)", "Show 4-week night demand forecast"),
-    ("Data Quality Audit (M1)", "Show data quality audit counts"),
+# Sidebar Grouped Prompts (matching ask_the_data_app.py)
+st.sidebar.markdown("<div class='sec-hdr'>Unit Economics &amp; Ops</div>", unsafe_allow_html=True)
+ops_presets = [
+    ("Night vs Day Contribution Margin · M2", "What is night vs day contribution margin?"),
+    ("Hour-Band Economics Waterfall · M2", "Show unit economics by hour band"),
+    ("City Net GMV & Night CM · Q2/Q7", "Net GMV and night orders by city"),
+    ("On-Time % & Refund Rate · Q5/Q9", "What is on-time % and refund rate?"),
+    ("Night Repeat Rate (2+ Orders) · Q8", "What is the night repeat rate?"),
 ]
-for idx, (lbl, qtxt) in enumerate(presets):
-    if st.sidebar.button(lbl, key=f"preset_{idx}", width="stretch"):
+for idx, (lbl, qtxt) in enumerate(ops_presets):
+    if st.sidebar.button(lbl, key=f"ops_{idx}", width="stretch"):
         st.session_state.pending_prompt = qtxt
 
-st.sidebar.markdown("---")
-st.sidebar.markdown("#### SQLite Tables")
-for tname, cols in SCHEMA_INFO.items():
-    with st.sidebar.expander(tname):
-        st.code(", ".join(cols), language="text")
-
-if st.sidebar.button("Clear Conversation", width="stretch"):
-    st.session_state.messages = []
-    st.rerun()
-
-# =============================================================================
-# HEADER & KPI STRIP
-# =============================================================================
-st.markdown(
-    """
-    <div class="hero-banner">
-      <div class="hero-kicker">Zippto Night Owl · Bonus Conversational Analytics &amp; SQL Explorer</div>
-      <div class="hero-title">Ask the Data Studio</div>
-      <div class="hero-sub">Query 316,981 cleaned delivered orders, 896 night store-nights, and 42,000 experiment users in plain English or SQL SELECT.</div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-q4 = SUMMARY_JSON["Q4_aov_since_launch"]
-q6 = SUMMARY_JSON["Q6_cm_per_order_since_launch"]
-q7 = SUMMARY_JSON["Q7_city_night_cm_per_order"]
-worst_city = SUMMARY_JSON["Q7_most_negative_city"]
-kpi_items = [
-    ("kpi-card", "Clean Delivered (16w)", f"{SUMMARY_JSON['Q1_clean_delivered_orders_all_16w']:,}", f"{q4['Night']['orders'] + q4['Day']['orders']:,} since launch", ""),
-    ("kpi-card yellow", "Night Share", f"{SUMMARY_JSON['Q3_night_order_share_since_launch_pct']}%", f"{q4['Night']['orders']:,} night orders", ""),
-    ("kpi-card orange", "Night CM / Order", f"-₹{abs(q6['Night']['cm_per_order']):.2f}", f"Day: +₹{q6['Day']['cm_per_order']:.2f}/order", "neg"),
-    ("kpi-card orange", "Worst Night City", worst_city, f"-₹{abs(q7[worst_city]['cm_per_night_order']):.2f}/night order", "neg"),
-    ("kpi-card", "Experiment Lift (8w)", f"+{SUMMARY_JSON['Q12_experiment']['lift_pct']}%", "Decays to -0.03% in Wk 16", "pos"),
+st.sidebar.markdown("<div class='sec-hdr'>Experiment &amp; Bonus</div>", unsafe_allow_html=True)
+exp_presets = [
+    ("Free Delivery vs Control · M4", "How did the free delivery experiment perform?"),
+    ("Weekly Novelty Decay (Wk 9–16) · M4", "Show weekly novelty effect from week 9 to 16"),
+    ("Daytime Order Spillover · Bonus", "Do night users order more during the day?"),
+    ("4-Week Night Forecast · Bonus", "Show 4-week night demand forecast"),
+    ("Data Quality Audit · M1", "Show data quality audit counts"),
 ]
-cols = st.columns(5)
-for c, (cls, lbl, val, sub, vcls) in zip(cols, kpi_items):
-    with c:
-        st.markdown(
-            f"<div class='{cls}'><div class='kpi-lbl'>{lbl}</div><div class='kpi-val {vcls}'>{val}</div><div class='kpi-sub'>{sub}</div></div>",
-            unsafe_allow_html=True,
-        )
+for idx, (lbl, qtxt) in enumerate(exp_presets):
+    if st.sidebar.button(lbl, key=f"exp_{idx}", width="stretch"):
+        st.session_state.pending_prompt = qtxt
 
-st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
+st.sidebar.markdown("<div class='sec-hdr'>Tables (Click to Query)</div>", unsafe_allow_html=True)
+for t_idx, (tname, cols) in enumerate(SCHEMA_INFO.items()):
+    if st.sidebar.button(f"🗄️ {tname}", key=f"tbl_{t_idx}", width="stretch", help=", ".join(cols)):
+        st.session_state.pending_prompt = f"SELECT * FROM {tname} LIMIT 10"
 
 # =============================================================================
-# CHAT HISTORY & INPUT
+# TOPBAR ACTIONS & KPI RIBBON
 # =============================================================================
-user_input = st.chat_input("Ask a question or enter read-only SQL: SELECT city, COUNT(*) FROM orders_clean GROUP BY city")
+t_left, t_b1, t_b2, t_b3 = st.columns([3.4, 1.0, 1.1, 1.0])
+with t_left:
+    st.markdown(
+        "<div class='topbar-row'><strong style='font-size:16px;'>Conversational Analytics &amp; SQL Explorer</strong>"
+        "<span class='pill-live'>316,981 Clean Orders Loaded</span></div>",
+        unsafe_allow_html=True,
+    )
+with t_b1:
+    if st.button("Show KPIs" if not st.session_state.show_kpis else "Hide KPIs", width="stretch"):
+        st.session_state.show_kpis = not st.session_state.show_kpis
+        st.rerun()
+with t_b2:
+    if st.button("SQL Template", width="stretch"):
+        st.session_state.pending_prompt = "SELECT city, hour_band, COUNT(*) AS orders, ROUND(AVG(gmv),2) AS aov FROM orders_clean WHERE since_launch=1 GROUP BY city, hour_band"
+with t_b3:
+    if st.button("Clear Chat", width="stretch"):
+        st.session_state.messages = []
+        st.rerun()
+
+if st.session_state.show_kpis:
+    q4 = SUMMARY_JSON["Q4_aov_since_launch"]
+    q6 = SUMMARY_JSON["Q6_cm_per_order_since_launch"]
+    q7 = SUMMARY_JSON["Q7_city_night_cm_per_order"]
+    worst_city = SUMMARY_JSON["Q7_most_negative_city"]
+    kpi_items = [
+        ("kpi-card", "Clean Delivered (16w)", f"{SUMMARY_JSON['Q1_clean_delivered_orders_all_16w']:,}", f"{q4['Night']['orders'] + q4['Day']['orders']:,} since launch", "acc"),
+        ("kpi-card yellow", "Night Share (Launch)", f"{SUMMARY_JSON['Q3_night_order_share_since_launch_pct']}%", f"{q4['Night']['orders']:,} orders (00–04 IST)", ""),
+        ("kpi-card orange", "Night CM / Order", f"-₹{abs(q6['Night']['cm_per_order']):.2f}", f"Day: +₹{q6['Day']['cm_per_order']:.2f}/order", "neg"),
+        ("kpi-card orange", "Worst Night City", worst_city, f"-₹{abs(q7[worst_city]['cm_per_night_order']):.2f}/night order", "neg"),
+        ("kpi-card", "Experiment Lift (8w)", f"+{SUMMARY_JSON['Q12_experiment']['lift_pct']}%", "Decays to -0.03% in Wk 16", "pos"),
+    ]
+    k_cols = st.columns(5)
+    for c, (cls, lbl, val, sub, vcls) in zip(k_cols, kpi_items):
+        with c:
+            st.markdown(
+                f"<div class='{cls}'><div class='kpi-lbl'>{lbl}</div><div class='kpi-val {vcls}'>{val}</div><div class='kpi-sub'>{sub}</div></div>",
+                unsafe_allow_html=True,
+            )
+    st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
+
+# =============================================================================
+# CHAT INPUT & ROUTING
+# =============================================================================
+user_input = st.chat_input("Ask a business question or type SQL: SELECT city, COUNT(*) FROM orders_clean GROUP BY city")
 active_q = st.session_state.pending_prompt or user_input
 st.session_state.pending_prompt = None
 
@@ -351,13 +436,38 @@ if active_q:
         summary, sql, df_res = f"Query error: {exc}", "", pd.DataFrame()
     st.session_state.messages.append({"q": active_q, "summary": summary, "sql": sql, "df": df_res})
 
+# =============================================================================
+# WELCOME STATE (2x2 Starter Analysis Cards matching Flask)
+# =============================================================================
 if not st.session_state.messages:
-    st.info("Click any quick prompt in the sidebar or type a question / SQL SELECT query below.")
+    with st.container(border=True):
+        st.markdown("### Ask anything about Zippto Night Owl")
+        st.markdown(
+            "Click a starter card below, ask in plain English, or run any read-only SQLite "
+            "`SELECT` / `WITH` query against `orders_clean`, `experiment_users`, `store_nights`, "
+            "`weekly_novelty`, and `night_forecast`."
+        )
+        starters = [
+            ("Hour-Band Margin Waterfall\nCompare 00–04 Night (-₹21.52) vs Day (+₹97.98) & Late Eve", "Show unit economics by hour band"),
+            ("City Profitability & Net GMV\nWhy Hyderabad (-₹52.14) & Gurugram (-₹50.65) drive 84% of loss", "Net GMV and night orders by city"),
+            ("Experiment Weekly Novelty Decay\nTrack free-delivery lift from +36.57% (Wk 9) to -0.03% (Wk 16)", "Show weekly novelty effect from week 9 to 16"),
+            ("4-Week Night Demand Forecast\nWeeks 17–20 projections with 95% intervals & city splits", "Show 4-week night demand forecast"),
+        ]
+        r1c1, r1c2 = st.columns(2)
+        r2c1, r2c2 = st.columns(2)
+        for col, (idx, (label, prompt)) in zip([r1c1, r1c2, r2c1, r2c2], enumerate(starters)):
+            with col:
+                if st.button(label, key=f"starter_{idx}", width="stretch"):
+                    st.session_state.pending_prompt = prompt
+                    st.rerun()
 
+# =============================================================================
+# RENDER CONVERSATION CARDS (Matching Flask Cards + Diverging Bars)
+# =============================================================================
 for msg_idx, msg in enumerate(st.session_state.messages):
-    with st.chat_message("user"):
-        st.write(msg["q"])
-    with st.chat_message("assistant", avatar="🦉"):
+    st.markdown(f"<div class='user-bubble'>{msg['q']}</div><div class='clearfix'></div>", unsafe_allow_html=True)
+
+    with st.container(border=True):
         st.markdown(f"**{msg['summary']}**")
         df_res = msg["df"]
         if isinstance(df_res, pd.DataFrame) and not df_res.empty:
@@ -366,23 +476,49 @@ for msg_idx, msg in enumerate(st.session_state.messages):
             if str_cols and num_cols and 2 <= len(df_res) <= 12:
                 preferred = ["cm_per_order", "night_cm_per_order", "freq_lift_pct", "net_gmv", "trend_forecast_orders", "orders_per_user", "night_orders", "orders"]
                 y_col = next((p for p in preferred if p in num_cols), num_cols[0])
+                chart_df = df_res.copy()
+                chart_df["_bar_col"] = np.where(chart_df[y_col] < 0, "#f97316", "#2563eb")
                 fig = px.bar(
-                    df_res,
-                    x=str_cols[0],
-                    y=y_col,
-                    color_discrete_sequence=["#2563eb"],
+                    chart_df,
+                    x=y_col,
+                    y=str_cols[0],
+                    orientation="h",
+                    color="_bar_col",
+                    color_discrete_map="identity",
+                    text=chart_df[y_col].map(lambda v: f"{v:,.2f}" if isinstance(v, float) else f"{v:,}"),
                     template=PLOT_TPL,
                 )
-                fig.update_layout(height=240, margin=dict(l=8, r=8, t=12, b=8), plot_bgcolor=BG_CARD, paper_bgcolor=BG_CARD)
+                fig.update_traces(textposition="outside", cliponaxis=False)
+                v_min = min(float(chart_df[y_col].min()), 0.0)
+                v_max = max(float(chart_df[y_col].max()), 0.0)
+                pad = max(1.0, (v_max - v_min) * 0.24)
+                fig.update_layout(
+                    height=max(210, len(chart_df) * 34 + 55),
+                    margin=dict(l=8, r=24, t=24, b=8),
+                    showlegend=False,
+                    title=dict(text=f"Visual Comparison · {y_col}", font=dict(size=12, color=TXT_MUTED)),
+                    plot_bgcolor=BG_ELEV,
+                    paper_bgcolor=BG_ELEV,
+                    font=dict(color=TXT_MAIN),
+                    xaxis=dict(title="", range=[v_min - pad if v_min < 0 else 0, v_max + pad], gridcolor=GRID_COL),
+                    yaxis=dict(title="", autorange="reversed"),
+                )
                 st.plotly_chart(fig, width="stretch", key=f"chart_{msg_idx}")
-            st.dataframe(df_res, width="stretch", hide_index=True)
-            st.download_button(
-                "Download CSV",
-                data=df_res.to_csv(index=False).encode("utf-8"),
-                file_name=f"zippto_ask_{msg_idx + 1}.csv",
-                mime="text/csv",
-                key=f"dl_{msg_idx}",
-            )
+
+            st.dataframe(format_dataframe(df_res), width="stretch", hide_index=True)
+
+            b1, _ = st.columns([1.2, 4.8])
+            with b1:
+                st.download_button(
+                    "Download CSV",
+                    data=df_res.to_csv(index=False).encode("utf-8"),
+                    file_name=f"zippto_ask_{msg_idx + 1}.csv",
+                    mime="text/csv",
+                    key=f"dl_{msg_idx}",
+                    width="stretch",
+                )
+
         if msg["sql"]:
-            with st.expander("View SQL Query"):
+            is_custom = msg["q"].strip().lower().startswith(("select ", "with "))
+            with st.expander("View SQL Query", expanded=is_custom):
                 st.code(msg["sql"], language="sql")
