@@ -1,0 +1,388 @@
+"""
+Section 08 (Bonus 3): Zippto Night Owl — "Ask the Data" Interactive Studio (Streamlit)
+Matches the same GitHub + Streamlit Community Cloud deployment config as 05_dashboard/streamlit_dashboard.py.
+
+Run locally:
+    streamlit run 08_bonus/ask_the_data_streamlit.py
+Deploy on Streamlit Community Cloud (share.streamlit.io):
+    Main file path: 08_bonus/ask_the_data_streamlit.py
+"""
+
+import json
+import re
+import sqlite3
+from pathlib import Path
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+CLEAN_DIR = ROOT_DIR / "data_clean"
+
+st.set_page_config(
+    page_title="Zippto Night Owl · Ask the Data Studio",
+    page_icon="🦉",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+
+@st.cache_resource
+def init_db_and_metadata():
+    orders_df = pd.read_csv(CLEAN_DIR / "orders_clean.csv")
+    exp_df = pd.read_csv(CLEAN_DIR / "experiment_user_summary.csv")
+    sn_df = pd.read_csv(CLEAN_DIR / "store_nights_since_launch.csv")
+    forecast_df = pd.read_csv(ROOT_DIR / "08_bonus" / "4week_night_forecast.csv")
+    novelty_df = pd.read_csv(ROOT_DIR / "04_experiment_analysis" / "weekly_novelty.csv")
+
+    with open(ROOT_DIR / "03_12_questions" / "answers_summary.json", encoding="utf-8") as f:
+        summary_json = json.load(f)
+    with open(ROOT_DIR / "01_data_quality" / "audit_summary.json", encoding="utf-8") as f:
+        audit_json = json.load(f)
+
+    conn = sqlite3.connect(":memory:", check_same_thread=False)
+    orders_df.to_sql("orders_clean", conn, index=False)
+    exp_df.to_sql("experiment_users", conn, index=False)
+    sn_df.to_sql("store_nights", conn, index=False)
+    forecast_df.to_sql("night_forecast", conn, index=False)
+    novelty_df.to_sql("weekly_novelty", conn, index=False)
+
+    schema_info = {
+        "orders_clean": list(orders_df.columns),
+        "experiment_users": list(exp_df.columns),
+        "store_nights": list(sn_df.columns),
+        "weekly_novelty": list(novelty_df.columns),
+        "night_forecast": list(forecast_df.columns),
+    }
+    return conn, summary_json, audit_json, schema_info
+
+
+conn, SUMMARY_JSON, AUDIT_JSON, SCHEMA_INFO = init_db_and_metadata()
+
+
+def route_question(q: str):
+    ql = q.strip().lower()
+
+    if ql.startswith("select ") or ql.startswith("with "):
+        if re.search(r"\b(insert|update|delete|drop|alter|attach|pragma)\b", ql):
+            return "Only read-only SELECT queries are permitted.", "", pd.DataFrame()
+        df = pd.read_sql_query(q, conn)
+        return f"Executed custom SQL query — returned {len(df)} row(s).", q, df.head(100)
+
+    if "novelty" in ql or "week 9" in ql or "wk 9" in ql or ("weekly" in ql and ("experiment" in ql or "decay" in ql or "lift" in ql)):
+        sql = """
+        SELECT 'Week ' || week AS week_label,
+               fd_orders, ct_orders, fd_orders_per_user, ct_orders_per_user,
+               freq_lift_pct, freq_p_value
+        FROM weekly_novelty
+        ORDER BY week
+        """
+        summary = "Novelty decay confirmed: Free-delivery lift started at +36.57% in Week 9 (p<0.0001) and decayed steadily to -0.03% in Week 16 (p=0.994)."
+    elif "forecast" in ql or "next 4" in ql or "week 17" in ql or "predict" in ql:
+        sql = """
+        SELECT 'Week ' || CAST(week AS INTEGER) AS forecast_week,
+               CAST(trend_forecast_orders AS INTEGER) AS trend_forecast_orders,
+               CAST(pi95_low AS INTEGER) AS pi95_low,
+               CAST(pi95_high AS INTEGER) AS pi95_high,
+               CAST(ma4_flat_orders AS INTEGER) AS steady_4w_avg,
+               CAST(Bengaluru_est AS INTEGER) AS bengaluru_est,
+               CAST(Mumbai_est AS INTEGER) AS mumbai_est,
+               CAST(Gurugram_est AS INTEGER) AS gurugram_est,
+               CAST(Hyderabad_est AS INTEGER) AS hyderabad_est
+        FROM night_forecast
+        ORDER BY week
+        """
+        summary = "4-week night demand forecast (Weeks 17–20): Linear trend projects 3,436 → 3,281 orders/week (95% PI), while steady-state plateau sits around 3,570 orders/week."
+    elif "day" in ql and ("spillover" in ql or "more during" in ql or "adopter" in ql):
+        sql = """
+        WITH day_counts AS (
+            SELECT customer_id, COUNT(*) AS day_orders
+            FROM orders_clean
+            WHERE since_launch = 1 AND is_night = 0
+            GROUP BY customer_id
+        )
+        SELECT e.experiment_group,
+               COUNT(*) AS assigned_users,
+               ROUND(AVG(COALESCE(d.day_orders, 0)), 4) AS day_orders_per_user,
+               ROUND(AVG(e.night_orders_since_launch), 4) AS night_orders_per_user
+        FROM experiment_users e
+        LEFT JOIN day_counts d ON e.customer_id = d.customer_id
+        GROUP BY e.experiment_group
+        """
+        summary = "No daytime spillover: Free-delivery users placed 3.4539 day orders/user vs 3.4213 in control (p=0.275, NS); DiD for night adopters vs non-adopters is -0.053 (p=0.089)."
+    elif "audit" in ql or "quality" in ql or "duplicate" in ql or "utc" in ql or "clean" in ql:
+        a = AUDIT_JSON
+        excl = a["test_and_cancelled"]["unique_test_excluded"] + a["test_and_cancelled"]["unique_non_test_cancelled_excluded"]
+        rows = [
+            {"stage": "1. Raw rows (orders.csv)", "rows": a["raw_rows"], "note": f"Includes {a['utc_vs_ist']['raw_utc_rows']:,} legacy_pos rows in UTC"},
+            {"stage": "2. Duplicate order_ids removed", "rows": -a["duplicates"]["removed"], "note": f"{a['duplicates']['exact_row_duplicates']:,} exact + {a['duplicates']['cross_system_or_city_casing_duplicates']:,} cross-system/casing"},
+            {"stage": "3. Unique refunds linked (-R)", "rows": -a["refunds"]["unique_refunds_linked"], "note": "Stamped +6h after order; joined by order_id"},
+            {"stage": "4. Cancelled & test excluded", "rows": -excl, "note": f"{a['test_and_cancelled']['unique_test_excluded']:,} test + {a['test_and_cancelled']['unique_non_test_cancelled_excluded']:,} non-test cancelled"},
+            {"stage": "5. Final clean delivered orders", "rows": a["final_clean_delivered_orders"], "note": f"{a['final_clean_delivered_orders'] - a['since_launch_delivered_orders']:,} pre-launch + {a['since_launch_delivered_orders']:,} since launch"},
+        ]
+        return "Data quality audit: 340,249 raw rows cleaned down to 316,981 valid delivered orders.", "", pd.DataFrame(rows)
+    elif "repeat" in ql:
+        sql = """
+        SELECT COUNT(*) AS night_customers,
+               SUM(CASE WHEN night_orders >= 2 THEN 1 ELSE 0 END) AS repeat_customers_2plus,
+               ROUND(100.0 * SUM(CASE WHEN night_orders >= 2 THEN 1 ELSE 0 END) / COUNT(*), 2) AS night_repeat_rate_pct
+        FROM (
+            SELECT customer_id, COUNT(*) AS night_orders
+            FROM orders_clean
+            WHERE since_launch = 1 AND is_night = 1
+            GROUP BY customer_id
+        )
+        """
+        summary = "Night repeat rate is 85.72% — 7,687 out of 8,968 night buyers placed 2 or more night orders since launch."
+    elif "experiment" in ql or "free delivery" in ql or "control" in ql or "lift" in ql:
+        sql = """
+        WITH user_night AS (
+            SELECT customer_id, COUNT(*) AS night_orders, SUM(cm_before_store) AS night_cm_before_store
+            FROM orders_clean
+            WHERE since_launch = 1 AND is_night = 1
+            GROUP BY customer_id
+        )
+        SELECT e.experiment_group,
+               COUNT(*) AS assigned_users,
+               COALESCE(SUM(u.night_orders), 0) AS night_orders,
+               ROUND(AVG(COALESCE(u.night_orders, 0)), 4) AS orders_per_user,
+               ROUND(100.0 * AVG(CASE WHEN COALESCE(u.night_orders, 0) >= 1 THEN 1.0 ELSE 0.0 END), 2) AS conversion_pct,
+               ROUND(SUM(u.night_cm_before_store) / SUM(u.night_orders), 2) AS var_cm_per_order
+        FROM experiment_users e
+        LEFT JOIN user_night u ON e.customer_id = u.customer_id
+        GROUP BY e.experiment_group
+        """
+        summary = "Free delivery lifted night orders/user +14.85% (p=1.66e-10) with flat conversion (+1.67%, p=0.377) and -39.9% lower variable CM/order (Rs 37.26 vs Rs 61.99)."
+    elif "hour" in ql or "band" in ql:
+        sql = """
+        SELECT o.hour_band,
+               COUNT(*) AS orders,
+               ROUND(AVG(o.gmv), 2) AS avg_gmv,
+               ROUND(AVG(o.net_revenue), 2) AS avg_net_rev,
+               ROUND(AVG(o.rider_cost_per_order), 2) AS rider_cost,
+               ROUND((SUM(o.cm_before_store) - CASE WHEN o.hour_band='00-04 Night' THEN (SELECT SUM(night_store_cost) FROM store_nights) ELSE 0 END)/COUNT(*), 2) AS cm_per_order
+        FROM orders_clean o
+        WHERE o.since_launch = 1
+        GROUP BY o.hour_band
+        """
+        summary = "Unit economics by hour band: 00–04 Night loses -Rs 21.52/order after store costs, while 06–22 Day (+Rs 97.98) and 22–24 Late Evening (+Rs 90.02) are profitable."
+    elif "city" in ql or "gmv" in ql or "hyderabad" in ql or "bengaluru" in ql or "mumbai" in ql or "gurugram" in ql:
+        sql = """
+        SELECT o.city,
+               COUNT(*) AS total_orders,
+               SUM(o.is_night) AS night_orders,
+               ROUND(SUM(o.net_gmv), 2) AS net_gmv,
+               ROUND((SUM(CASE WHEN o.is_night=1 THEN o.cm_before_store ELSE 0 END) - sn.store_cost)/SUM(o.is_night), 2) AS night_cm_per_order
+        FROM orders_clean o
+        JOIN (SELECT city, SUM(night_store_cost) AS store_cost FROM store_nights GROUP BY city) sn
+          ON o.city = sn.city
+        WHERE o.since_launch = 1
+        GROUP BY o.city, sn.store_cost
+        ORDER BY net_gmv DESC
+        """
+        summary = "Bengaluru ranks #1 in Net GMV (Rs 3.21 Cr) and is near night break-even (-Rs 1.77/order). Hyderabad has the worst night CM (-Rs 52.14/order)."
+    elif "week" in ql or "trend" in ql:
+        sql = """
+        SELECT 'Week ' || week_num AS week_label,
+               SUM(is_night) AS night_orders,
+               COUNT(DISTINCT CASE WHEN is_night=1 THEN customer_id END) AS unique_night_buyers,
+               ROUND(AVG(CASE WHEN is_night=1 THEN gmv END), 2) AS night_aov
+        FROM orders_clean
+        WHERE since_launch = 1
+        GROUP BY week_num
+        ORDER BY week_num
+        """
+        summary = "Night volume started at 3,946 orders in Week 9 and plateaued around ~3,570 orders/week in Weeks 12–16."
+    elif "time" in ql or "refund" in ql or "sla" in ql:
+        sql = """
+        SELECT day_night,
+               COUNT(*) AS orders,
+               ROUND(100.0 * AVG(is_on_time), 2) AS on_time_pct,
+               ROUND(100.0 * SUM(refund_amount) / SUM(gmv), 2) AS refund_rate_pct
+        FROM orders_clean
+        WHERE since_launch = 1
+        GROUP BY day_night
+        """
+        summary = "Night orders beat daytime on-time SLA (80.31% vs 66.58%) but experience 50% higher refund rates (2.72% vs 1.81%)."
+    else:
+        sql = """
+        SELECT o.day_night,
+               COUNT(*) AS orders,
+               ROUND(AVG(o.gmv), 2) AS aov_gmv,
+               ROUND(AVG(o.net_revenue), 2) AS avg_net_rev,
+               ROUND((SUM(o.cm_before_store) - CASE WHEN o.day_night='Night' THEN (SELECT SUM(night_store_cost) FROM store_nights) ELSE 0 END)/COUNT(*), 2) AS cm_per_order
+        FROM orders_clean o
+        WHERE o.since_launch = 1
+        GROUP BY o.day_night
+        """
+        summary = "Since launch: Night CM is -Rs 21.52/order (29,343 orders) vs Day CM +Rs 97.17/order (144,383 orders)."
+
+    df = pd.read_sql_query(sql, conn)
+    return summary, sql.strip(), df
+
+
+# =============================================================================
+# SIDEBAR: THEME TOGGLE, PRESET PROMPTS & SCHEMA
+# =============================================================================
+st.sidebar.markdown("## 🦉 Ask the Data Studio")
+dark_mode = st.sidebar.toggle("🌙 Dark Mode", value=False)
+
+if dark_mode:
+    BG_APP, BG_SIDEBAR, BG_CARD, BORDER_CARD = "#0e1117", "#161a23", "#1b202c", "#2d3548"
+    TXT_MAIN, TXT_MUTED, TXT_DIM, PLOT_TPL = "#f8fafc", "#cbd5e1", "#94a3b8", "plotly_dark"
+else:
+    BG_APP, BG_SIDEBAR, BG_CARD, BORDER_CARD = "#fdfcf9", "#ffffff", "#ffffff", "#e2e8f0"
+    TXT_MAIN, TXT_MUTED, TXT_DIM, PLOT_TPL = "#0f172a", "#334155", "#64748b", "plotly_white"
+
+st.markdown(
+    f"""
+    <style>
+    .stApp {{ background-color: {BG_APP}; color: {TXT_MAIN}; }}
+    [data-testid="stHeader"] {{ background: transparent; }}
+    .block-container {{ padding-top: 1.4rem; padding-bottom: 2.2rem; max-width: 1440px; }}
+    section[data-testid="stSidebar"] {{ background-color: {BG_SIDEBAR}; border-right: 1px solid {BORDER_CARD}; }}
+    section[data-testid="stSidebar"] * {{ color: {TXT_MAIN}; }}
+    h1, h2, h3, h4, h5, h6, [data-testid="stWidgetLabel"] p, [data-testid="stMarkdownContainer"] p {{ color: {TXT_MAIN}; }}
+    [data-testid="stVerticalBlockBorderWrapper"] {{
+        background-color: {BG_CARD}; border: 1px solid {BORDER_CARD} !important; border-radius: 12px !important;
+    }}
+    .hero-banner {{
+        background: linear-gradient(100deg, #0f172a 0%, #1e3a8a 65%, #2563eb 100%);
+        border-top: 4px solid #f97316; border-radius: 13px; padding: 16px 22px; color: #ffffff !important; margin-bottom: 14px;
+    }}
+    .hero-kicker {{ color: #facc15 !important; font-size: 11px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; }}
+    .hero-title {{ font-size: 21px; font-weight: 800; color: #ffffff !important; margin: 3px 0 2px; }}
+    .hero-sub {{ color: #e2e8f0 !important; font-size: 12.5px; }}
+    .kpi-card {{
+        background: {BG_CARD}; border: 1px solid {BORDER_CARD}; border-top: 3px solid #2563eb;
+        border-radius: 10px; padding: 11px 13px; min-height: 98px;
+    }}
+    .kpi-card.orange {{ border-top-color: #f97316; }}
+    .kpi-card.yellow {{ border-top-color: #eab308; }}
+    .kpi-lbl {{ font-size: 10.5px; color: {TXT_DIM}; font-weight: 700; text-transform: uppercase; }}
+    .kpi-val {{ font-size: 20px; font-weight: 800; color: {TXT_MAIN}; margin: 3px 0 2px; }}
+    .kpi-val.neg {{ color: #ea580c; }}
+    .kpi-val.pos {{ color: #059669; }}
+    .kpi-sub {{ font-size: 11px; color: {TXT_MUTED}; }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+if "pending_prompt" not in st.session_state:
+    st.session_state.pending_prompt = None
+
+st.sidebar.markdown("---")
+st.sidebar.markdown("#### Quick Prompts")
+presets = [
+    ("Night vs Day CM (M2)", "What is night vs day contribution margin?"),
+    ("Hour-Band Economics (M2)", "Show unit economics by hour band"),
+    ("City Net GMV & CM (Q2/Q7)", "Net GMV and night orders by city"),
+    ("On-Time & Refunds (Q5/Q9)", "What is on-time % and refund rate?"),
+    ("Night Repeat Rate (Q8)", "What is the night repeat rate?"),
+    ("Experiment Readout (M4)", "How did the free delivery experiment perform?"),
+    ("Weekly Novelty Decay (M4)", "Show weekly novelty effect from week 9 to 16"),
+    ("Daytime Spillover (Bonus)", "Do night users order more during the day?"),
+    ("4-Week Forecast (Bonus)", "Show 4-week night demand forecast"),
+    ("Data Quality Audit (M1)", "Show data quality audit counts"),
+]
+for idx, (lbl, qtxt) in enumerate(presets):
+    if st.sidebar.button(lbl, key=f"preset_{idx}", width="stretch"):
+        st.session_state.pending_prompt = qtxt
+
+st.sidebar.markdown("---")
+st.sidebar.markdown("#### SQLite Tables")
+for tname, cols in SCHEMA_INFO.items():
+    with st.sidebar.expander(tname):
+        st.code(", ".join(cols), language="text")
+
+if st.sidebar.button("Clear Conversation", width="stretch"):
+    st.session_state.messages = []
+    st.rerun()
+
+# =============================================================================
+# HEADER & KPI STRIP
+# =============================================================================
+st.markdown(
+    """
+    <div class="hero-banner">
+      <div class="hero-kicker">Zippto Night Owl · Bonus Conversational Analytics &amp; SQL Explorer</div>
+      <div class="hero-title">Ask the Data Studio</div>
+      <div class="hero-sub">Query 316,981 cleaned delivered orders, 896 night store-nights, and 42,000 experiment users in plain English or SQL SELECT.</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+q4 = SUMMARY_JSON["Q4_aov_since_launch"]
+q6 = SUMMARY_JSON["Q6_cm_per_order_since_launch"]
+q7 = SUMMARY_JSON["Q7_city_night_cm_per_order"]
+worst_city = SUMMARY_JSON["Q7_most_negative_city"]
+kpi_items = [
+    ("kpi-card", "Clean Delivered (16w)", f"{SUMMARY_JSON['Q1_clean_delivered_orders_all_16w']:,}", f"{q4['Night']['orders'] + q4['Day']['orders']:,} since launch", ""),
+    ("kpi-card yellow", "Night Share", f"{SUMMARY_JSON['Q3_night_order_share_since_launch_pct']}%", f"{q4['Night']['orders']:,} night orders", ""),
+    ("kpi-card orange", "Night CM / Order", f"-₹{abs(q6['Night']['cm_per_order']):.2f}", f"Day: +₹{q6['Day']['cm_per_order']:.2f}/order", "neg"),
+    ("kpi-card orange", "Worst Night City", worst_city, f"-₹{abs(q7[worst_city]['cm_per_night_order']):.2f}/night order", "neg"),
+    ("kpi-card", "Experiment Lift (8w)", f"+{SUMMARY_JSON['Q12_experiment']['lift_pct']}%", "Decays to -0.03% in Wk 16", "pos"),
+]
+cols = st.columns(5)
+for c, (cls, lbl, val, sub, vcls) in zip(cols, kpi_items):
+    with c:
+        st.markdown(
+            f"<div class='{cls}'><div class='kpi-lbl'>{lbl}</div><div class='kpi-val {vcls}'>{val}</div><div class='kpi-sub'>{sub}</div></div>",
+            unsafe_allow_html=True,
+        )
+
+st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
+
+# =============================================================================
+# CHAT HISTORY & INPUT
+# =============================================================================
+user_input = st.chat_input("Ask a question or enter read-only SQL: SELECT city, COUNT(*) FROM orders_clean GROUP BY city")
+active_q = st.session_state.pending_prompt or user_input
+st.session_state.pending_prompt = None
+
+if active_q:
+    try:
+        summary, sql, df_res = route_question(active_q)
+    except Exception as exc:
+        summary, sql, df_res = f"Query error: {exc}", "", pd.DataFrame()
+    st.session_state.messages.append({"q": active_q, "summary": summary, "sql": sql, "df": df_res})
+
+if not st.session_state.messages:
+    st.info("Click any quick prompt in the sidebar or type a question / SQL SELECT query below.")
+
+for msg_idx, msg in enumerate(st.session_state.messages):
+    with st.chat_message("user"):
+        st.write(msg["q"])
+    with st.chat_message("assistant", avatar="🦉"):
+        st.markdown(f"**{msg['summary']}**")
+        df_res = msg["df"]
+        if isinstance(df_res, pd.DataFrame) and not df_res.empty:
+            num_cols = df_res.select_dtypes(include="number").columns.tolist()
+            str_cols = [c for c in df_res.columns if c not in num_cols]
+            if str_cols and num_cols and 2 <= len(df_res) <= 12:
+                preferred = ["cm_per_order", "night_cm_per_order", "freq_lift_pct", "net_gmv", "trend_forecast_orders", "orders_per_user", "night_orders", "orders"]
+                y_col = next((p for p in preferred if p in num_cols), num_cols[0])
+                fig = px.bar(
+                    df_res,
+                    x=str_cols[0],
+                    y=y_col,
+                    color_discrete_sequence=["#2563eb"],
+                    template=PLOT_TPL,
+                )
+                fig.update_layout(height=240, margin=dict(l=8, r=8, t=12, b=8), plot_bgcolor=BG_CARD, paper_bgcolor=BG_CARD)
+                st.plotly_chart(fig, width="stretch", key=f"chart_{msg_idx}")
+            st.dataframe(df_res, width="stretch", hide_index=True)
+            st.download_button(
+                "Download CSV",
+                data=df_res.to_csv(index=False).encode("utf-8"),
+                file_name=f"zippto_ask_{msg_idx + 1}.csv",
+                mime="text/csv",
+                key=f"dl_{msg_idx}",
+            )
+        if msg["sql"]:
+            with st.expander("View SQL Query"):
+                st.code(msg["sql"], language="sql")

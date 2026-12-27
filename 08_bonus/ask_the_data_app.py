@@ -5,6 +5,7 @@ Then open http://127.0.0.1:5050 in your browser.
 """
 
 import json
+import os
 import re
 import sqlite3
 from pathlib import Path
@@ -1021,4 +1022,6 @@ def ask():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5050, debug=False)
+    port = int(os.environ.get("PORT", 5050))
+    host = "0.0.0.0" if "PORT" in os.environ else "127.0.0.1"
+    app.run(host=host, port=port, debug=False)

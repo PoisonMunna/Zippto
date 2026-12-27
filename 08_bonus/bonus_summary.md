@@ -19,7 +19,7 @@
 | **Week 19** | **3,332** `(3,017 – 3,648)` | 3,570 | 1,144 | 1,019 | 595 | 575 |
 | **Week 20** | **3,281** `(2,942 – 3,620)` | 3,570 | 1,126 | 1,003 | 586 | 566 |
 
-## 3. "Ask the Data" Interactive Studio
-- **App:** [ask_the_data_app.py](ask_the_data_app.py)
-- **Features:** White + Blue + Orange + Yellow textured UI with Dark/Light mode toggle, live KPI ribbon, one-click M1–M4 & Bonus questions, auto-rendered comparison bar charts, CSV export, SQL drawer, and custom read-only SQLite `SELECT` / `WITH` query execution.
-- **Launch:** `python 08_bonus\ask_the_data_app.py` → open `http://127.0.0.1:5050`.
+## 3. "Ask the Data" Interactive Studio (Streamlit + Flask)
+- **Streamlit App (Same Cloud Config as Main Dashboard):** [ask_the_data_streamlit.py](ask_the_data_streamlit.py) — deploy directly on **Streamlit Community Cloud** (`share.streamlit.io`) with `Main file path: 08_bonus/ask_the_data_streamlit.py` (or run locally: `streamlit run 08_bonus/ask_the_data_streamlit.py`).
+- **Flask App (Local or Gunicorn/Render):** [ask_the_data_app.py](ask_the_data_app.py) — reads `PORT` env var when hosted (`0.0.0.0:$PORT`) and defaults locally to `127.0.0.1:5050` (`python 08_bonus/ask_the_data_app.py`).
+- **Features:** White + Blue + Orange + Yellow UI with Dark/Light mode toggle, live KPI strip, one-click M1–M4 & Bonus questions, auto-rendered comparison bar charts, CSV export, SQL drawer, and custom read-only SQLite `SELECT` / `WITH` query execution.

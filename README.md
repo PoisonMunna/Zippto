@@ -17,7 +17,7 @@
 | [05_dashboard/](05_dashboard/) | **M5 · Dashboard (Streamlit + Power BI)** | 12 | [streamlit_dashboard.py](05_dashboard/streamlit_dashboard.py), [streamlit_dashboard_preview.png](05_dashboard/streamlit_dashboard_preview.png), [powerbi_views.sql](05_dashboard/powerbi_views.sql), [powerbi_setup_and_dax.md](05_dashboard/powerbi_setup_and_dax.md) |
 | [06_cfo_memo/](06_cfo_memo/) | **M6 · CFO Memo (1 Page)** | 10 | [cfo_memo.md](06_cfo_memo/cfo_memo.md) |
 | [07_ai_judgment/](07_ai_judgment/) | **M7 · AI Judgment** | 8 | [ai_judgment.md](07_ai_judgment/ai_judgment.md) |
-| [08_bonus/](08_bonus/) | **Bonus (+30 pts)** | +30 | [day_order_spillover.py](08_bonus/day_order_spillover.py), [night_demand_forecast.py](08_bonus/night_demand_forecast.py), [ask_the_data_app.py](08_bonus/ask_the_data_app.py) |
+| [08_bonus/](08_bonus/) | **Bonus (+30 pts)** | +30 | [day_order_spillover.py](08_bonus/day_order_spillover.py), [night_demand_forecast.py](08_bonus/night_demand_forecast.py), [ask_the_data_streamlit.py](08_bonus/ask_the_data_streamlit.py), [ask_the_data_app.py](08_bonus/ask_the_data_app.py) |
 | `data_clean/` | Cleaned Exports | — | `orders_clean.csv`, `refunds_clean.csv`, `store_nights_since_launch.csv`, `experiment_user_summary.csv` |
 
 ---
@@ -56,6 +56,10 @@ streamlit run 05_dashboard/streamlit_dashboard.py
 
 ### 4. Bonus "Ask the Data" Interactive Studio
 ```bash
+# Streamlit (same cloud config as 05_dashboard/streamlit_dashboard.py):
+streamlit run 08_bonus/ask_the_data_streamlit.py
+
+# Or standalone Flask app:
 python 08_bonus/ask_the_data_app.py
 # Open http://127.0.0.1:5050 (supports Light & Dark mode)
 ```
