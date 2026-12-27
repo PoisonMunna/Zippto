@@ -66,32 +66,54 @@ if dark_mode:
     BG_APP = "#0e1117"
     BG_SIDEBAR = "#161a23"
     BG_CARD = "#1b202c"
-    BORDER_CARD = "#2d3548"
+    BG_ELEV = "#232938"
+    BORDER_CARD = "rgba(148, 163, 184, 0.22)"
     TXT_MAIN = "#f8fafc"
     TXT_MUTED = "#cbd5e1"
     TXT_DIM = "#94a3b8"
+    BLUE = "#60a5fa"
+    ORANGE = "#fb923c"
+    POS = "#34d399"
     PLOT_TPL = "plotly_dark"
     GRID_COL = "rgba(148, 163, 184, 0.16)"
 else:
     BG_APP = "#f8fafc"
     BG_SIDEBAR = "#ffffff"
     BG_CARD = "#ffffff"
+    BG_ELEV = "#f1f5f9"
     BORDER_CARD = "#e2e8f0"
     TXT_MAIN = "#0f172a"
     TXT_MUTED = "#334155"
     TXT_DIM = "#64748b"
+    BLUE = "#2563eb"
+    ORANGE = "#ea580c"
+    POS = "#059669"
     PLOT_TPL = "plotly_white"
     GRID_COL = "rgba(15, 23, 42, 0.08)"
 
 st.markdown(
     f"""
     <style>
+    :root {{
+        --background-color: {BG_APP};
+        --secondary-background-color: {BG_CARD};
+        --text-color: {TXT_MAIN};
+        --gdg-bg-cell: {BG_CARD};
+        --gdg-bg-cell-medium: {BG_ELEV};
+        --gdg-bg-header: {BG_ELEV};
+        --gdg-bg-header-hovered: {BG_ELEV};
+        --gdg-text-dark: {TXT_MAIN};
+        --gdg-text-medium: {TXT_MUTED};
+        --gdg-text-light: {TXT_DIM};
+        --gdg-text-header: {BLUE};
+        --gdg-border-color: {BORDER_CARD};
+    }}
     .stApp {{
         background-color: {BG_APP};
         color: {TXT_MAIN};
     }}
     [data-testid="stHeader"] {{
-        background: transparent;
+        background: transparent !important;
     }}
     .block-container {{
         padding-top: 1.4rem;
@@ -99,10 +121,12 @@ st.markdown(
         max-width: 1500px;
     }}
     section[data-testid="stSidebar"] {{
-        background-color: {BG_SIDEBAR};
-        border-right: 1px solid {BORDER_CARD};
+        background-color: {BG_SIDEBAR} !important;
+        border-right: 1px solid {BORDER_CARD} !important;
     }}
-    section[data-testid="stSidebar"] * {{
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] label {{
         color: {TXT_MAIN};
     }}
     h1, h2, h3, h4, h5, h6,
@@ -110,11 +134,42 @@ st.markdown(
     [data-testid="stMarkdownContainer"] p {{
         color: {TXT_MAIN};
     }}
+    /* Fix selectbox, multiselect, buttons & popovers in dark mode */
+    [data-baseweb="select"] > div,
+    [data-baseweb="popover"] > div,
+    [role="listbox"] {{
+        background-color: {BG_ELEV} !important;
+        color: {TXT_MAIN} !important;
+        border-color: {BORDER_CARD} !important;
+    }}
+    [role="option"] {{
+        background-color: {BG_ELEV} !important;
+        color: {TXT_MAIN} !important;
+    }}
+    [role="option"]:hover {{
+        background-color: {BG_CARD} !important;
+    }}
+    [data-baseweb="tag"] {{
+        background-color: #2563eb !important;
+        color: #ffffff !important;
+    }}
+    button[kind="secondary"],
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stDownloadButton"] button {{
+        background-color: {BG_ELEV} !important;
+        color: {TXT_MAIN} !important;
+        border: 1px solid {BORDER_CARD} !important;
+    }}
+    button[kind="secondary"] p,
+    [data-testid="stBaseButton-secondary"] p,
+    [data-testid="stDownloadButton"] button p {{
+        color: {TXT_MAIN} !important;
+    }}
     [data-testid="stVerticalBlockBorderWrapper"] {{
-        background-color: {BG_CARD};
+        background-color: {BG_CARD} !important;
         border: 1px solid {BORDER_CARD} !important;
         border-radius: 12px !important;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
         padding: 4px 6px;
     }}
     .hero-banner {{
@@ -147,16 +202,16 @@ st.markdown(
     .kpi-card {{
         background: {BG_CARD};
         border: 1px solid {BORDER_CARD};
-        border-top: 3.5px solid #2563eb;
+        border-top: 3.5px solid {BLUE};
         border-radius: 11px;
         padding: 13px 15px;
         min-height: 110px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
     }}
-    .kpi-card.orange {{ border-top-color: #f97316; }}
+    .kpi-card.orange {{ border-top-color: {ORANGE}; }}
     .kpi-card.yellow {{ border-top-color: #eab308; }}
     .kpi-lbl {{
         font-size: 11px;
@@ -172,8 +227,8 @@ st.markdown(
         margin: 4px 0 2px;
         line-height: 1.15;
     }}
-    .kpi-val.neg {{ color: #ef4444; }}
-    .kpi-val.pos {{ color: #10b981; }}
+    .kpi-val.neg {{ color: {ORANGE}; }}
+    .kpi-val.pos {{ color: {POS}; }}
     .kpi-sub {{
         font-size: 11.5px;
         color: {TXT_MUTED};

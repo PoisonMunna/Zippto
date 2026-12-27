@@ -266,82 +266,181 @@ st.sidebar.markdown(
 dark_mode = st.sidebar.toggle("🌙 Dark Mode", value=False)
 
 if dark_mode:
-    BG_APP, BG_SIDEBAR, BG_CARD, BG_ELEV, BORDER_CARD = "#0e1117", "#161a23", "#181c26", "#212736", "rgba(255,255,255,0.10)"
+    BG_APP, BG_SIDEBAR, BG_CARD, BG_ELEV = "#0e1117", "#161a23", "#181c26", "#222736"
+    BORDER_CARD = "rgba(148, 163, 184, 0.22)"
     TXT_MAIN, TXT_MUTED, TXT_DIM, PLOT_TPL = "#f8fafc", "#cbd5e1", "#94a3b8", "plotly_dark"
-    DOT_COL = "rgba(250, 204, 21, 0.07)"
+    BLUE, ORANGE, POS, YELLOW = "#60a5fa", "#fb923c", "#34d399", "#facc15"
+    DOT_COL = "rgba(250, 204, 21, 0.08)"
     GRID_COL = "rgba(148, 163, 184, 0.16)"
+    PILL_BG, PILL_TXT = "rgba(250, 204, 21, 0.16)", "#facc15"
 else:
-    BG_APP, BG_SIDEBAR, BG_CARD, BG_ELEV, BORDER_CARD = "#f8fafc", "#ffffff", "#ffffff", "#f1f5f9", "rgba(15,23,42,0.10)"
+    BG_APP, BG_SIDEBAR, BG_CARD, BG_ELEV = "#f8fafc", "#ffffff", "#ffffff", "#f1f5f9"
+    BORDER_CARD = "rgba(15, 23, 42, 0.11)"
     TXT_MAIN, TXT_MUTED, TXT_DIM, PLOT_TPL = "#0f172a", "#334155", "#64748b", "plotly_white"
+    BLUE, ORANGE, POS, YELLOW = "#2563eb", "#ea580c", "#059669", "#eab308"
     DOT_COL = "rgba(37, 99, 235, 0.09)"
     GRID_COL = "rgba(15, 23, 42, 0.08)"
+    PILL_BG, PILL_TXT = "rgba(250, 204, 21, 0.24)", "#ea580c"
 
 st.markdown(
     f"""
     <style>
+    :root {{
+        --background-color: {BG_APP};
+        --secondary-background-color: {BG_CARD};
+        --text-color: {TXT_MAIN};
+        --gdg-bg-cell: {BG_CARD};
+        --gdg-bg-cell-medium: {BG_ELEV};
+        --gdg-bg-header: {BG_ELEV};
+        --gdg-bg-header-hovered: {BG_ELEV};
+        --gdg-text-dark: {TXT_MAIN};
+        --gdg-text-medium: {TXT_MUTED};
+        --gdg-text-light: {TXT_DIM};
+        --gdg-text-header: {BLUE};
+        --gdg-border-color: {BORDER_CARD};
+    }}
     .stApp {{
         background-color: {BG_APP};
         background-image:
-            radial-gradient(ellipse 65% 45% at 15% -5%, rgba(250, 204, 21, 0.16), transparent),
-            radial-gradient(ellipse 55% 40% at 88% 0%, rgba(249, 115, 22, 0.12), transparent),
+            radial-gradient(ellipse 65% 45% at 15% -5%, rgba(250, 204, 21, 0.14), transparent),
+            radial-gradient(ellipse 55% 40% at 88% 0%, rgba(249, 115, 22, 0.11), transparent),
             radial-gradient({DOT_COL} 1.25px, transparent 1.25px);
         background-size: 100% 100%, 100% 100%, 22px 22px;
         color: {TXT_MAIN};
     }}
-    [data-testid="stHeader"] {{ background: transparent; }}
+    [data-testid="stHeader"] {{ background: transparent !important; }}
     .block-container {{ padding-top: 1.25rem; padding-bottom: 2.2rem; max-width: 1180px; }}
+
+    /* Sidebar & Text */
     section[data-testid="stSidebar"] {{
-        background-color: {BG_SIDEBAR};
-        border-right: 1px solid {BORDER_CARD};
+        background-color: {BG_SIDEBAR} !important;
+        border-right: 1px solid {BORDER_CARD} !important;
     }}
-    section[data-testid="stSidebar"] * {{ color: {TXT_MAIN}; }}
-    h1, h2, h3, h4, h5, h6, [data-testid="stWidgetLabel"] p, [data-testid="stMarkdownContainer"] p {{ color: {TXT_MAIN}; }}
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] div {{
+        color: {TXT_MAIN};
+    }}
+    h1, h2, h3, h4, h5, h6,
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stMarkdownContainer"] p,
+    [data-testid="stMarkdownContainer"] li {{
+        color: {TXT_MAIN};
+    }}
+    [data-testid="stMarkdownContainer"] code {{
+        background-color: {BG_ELEV} !important;
+        color: {BLUE} !important;
+        padding: 1px 6px;
+        border-radius: 5px;
+    }}
+
+    /* Cards & Containers */
     [data-testid="stVerticalBlockBorderWrapper"] {{
-        background-color: {BG_CARD};
+        background-color: {BG_CARD} !important;
         border: 1px solid {BORDER_CARD} !important;
         border-radius: 14px !important;
-        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.10);
     }}
+
+    /* Buttons (fix white-on-white in dark mode) */
+    button[kind="secondary"],
+    button[kind="primary"],
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stDownloadButton"] button {{
+        background-color: {BG_ELEV} !important;
+        color: {TXT_MAIN} !important;
+        border: 1px solid {BORDER_CARD} !important;
+        border-radius: 10px !important;
+        transition: all 0.15s ease;
+    }}
+    button[kind="secondary"] p,
+    [data-testid="stBaseButton-secondary"] p,
+    [data-testid="stDownloadButton"] button p {{
+        color: {TXT_MAIN} !important;
+    }}
+    button[kind="secondary"]:hover,
+    [data-testid="stBaseButton-secondary"]:hover,
+    [data-testid="stDownloadButton"] button:hover {{
+        border-color: {ORANGE} !important;
+        background-color: {BG_CARD} !important;
+    }}
+
+    /* Bottom Chat Input Dock (fix bright white dock in dark mode) */
+    [data-testid="stBottom"],
+    [data-testid="stBottom"] > div,
+    [data-testid="stBottomBlockContainer"] {{
+        background: {BG_APP} !important;
+        border-top: 1px solid {BORDER_CARD} !important;
+    }}
+    [data-testid="stChatInput"],
+    [data-testid="stChatInput"] > div {{
+        background-color: {BG_CARD} !important;
+        border-color: {BORDER_CARD} !important;
+        color: {TXT_MAIN} !important;
+    }}
+    [data-testid="stChatInput"] textarea {{
+        background-color: {BG_CARD} !important;
+        color: {TXT_MAIN} !important;
+        caret-color: {ORANGE} !important;
+    }}
+    [data-testid="stChatInput"] textarea::placeholder {{
+        color: {TXT_DIM} !important;
+    }}
+    [data-testid="stChatInput"] button {{
+        background-color: {BLUE} !important;
+        color: #ffffff !important;
+    }}
+
+    /* Expander & SQL Code Blocks */
+    [data-testid="stExpander"],
+    [data-testid="stExpander"] details,
+    [data-testid="stExpander"] summary,
+    [data-testid="stExpanderDetails"] {{
+        background-color: {BG_ELEV} !important;
+        color: {TXT_MAIN} !important;
+        border-color: {BORDER_CARD} !important;
+        border-radius: 10px !important;
+    }}
+    [data-testid="stExpander"] summary p {{
+        color: {TXT_MAIN} !important;
+        font-weight: 600;
+    }}
+    [data-testid="stCode"],
+    [data-testid="stCode"] pre,
+    [data-testid="stCode"] code {{
+        background-color: #090b10 !important;
+        color: #fde047 !important;
+    }}
+
+    /* Custom UI Elements */
     .sec-hdr {{
-        font-size: 10.5px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: {TXT_DIM};
-        margin: 10px 0 6px;
+        font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em;
+        text-transform: uppercase; color: {TXT_DIM}; margin: 10px 0 6px;
     }}
-    .topbar-row {{
-        display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;
-    }}
+    .topbar-row {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }}
     .pill-live {{
         font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
-        background: rgba(250, 204, 21, 0.22); color: #ea580c; border: 1px solid rgba(234, 179, 8, 0.45);
+        background: {PILL_BG}; color: {PILL_TXT}; border: 1px solid rgba(234, 179, 8, 0.45);
     }}
     .kpi-card {{
-        background: {BG_CARD}; border: 1px solid {BORDER_CARD}; border-top: 3px solid #2563eb;
+        background: {BG_CARD}; border: 1px solid {BORDER_CARD}; border-top: 3px solid {BLUE};
         border-radius: 10px; padding: 9px 12px; min-height: 92px;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
     }}
-    .kpi-card.orange {{ border-top-color: #f97316; }}
-    .kpi-card.yellow {{ border-top-color: #eab308; }}
+    .kpi-card.orange {{ border-top-color: {ORANGE}; }}
+    .kpi-card.yellow {{ border-top-color: {YELLOW}; }}
     .kpi-lbl {{ font-size: 10.5px; color: {TXT_MUTED}; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }}
     .kpi-val {{ font-size: 18px; font-weight: 800; color: {TXT_MAIN}; margin: 3px 0 2px; }}
-    .kpi-val.neg {{ color: #ea580c; }}
-    .kpi-val.pos {{ color: #059669; }}
-    .kpi-val.acc {{ color: #2563eb; }}
+    .kpi-val.neg {{ color: {ORANGE}; }}
+    .kpi-val.pos {{ color: {POS}; }}
+    .kpi-val.acc {{ color: {BLUE}; }}
     .kpi-sub {{ font-size: 11px; color: {TXT_DIM}; }}
     .user-bubble {{
         background: linear-gradient(135deg, #2563eb, #f97316);
-        color: #ffffff !important;
-        padding: 10px 16px;
-        border-radius: 14px 14px 4px 14px;
-        font-size: 14px;
-        font-weight: 600;
-        display: inline-block;
-        max-width: 78%;
-        float: right;
-        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.20);
-        margin: 4px 0 8px;
+        color: #ffffff !important; padding: 10px 16px; border-radius: 14px 14px 4px 14px;
+        font-size: 14px; font-weight: 600; display: inline-block;
+        max-width: 78%; float: right; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.22); margin: 4px 0 8px;
     }}
     .clearfix {{ clear: both; }}
     </style>
